@@ -388,6 +388,44 @@ mat-card-subtitle {
   }
 }
 
+// Auto-submit countdown: fills the submit buttons left → right. --countdown-progress is registered
+// with @property in styles.scss so the gradient stop can transition smoothly.
+.countdown-fill {
+  background-image: linear-gradient(
+    to right,
+    var(--alert-color) 0,
+    var(--alert-color) var(--countdown-progress),
+    transparent var(--countdown-progress)
+  );
+  background-repeat: no-repeat;
+  transition: --countdown-progress 1s linear;
+
+  // Disabled buttons still show the countdown; keep the label legible over the fill
+  &[disabled] {
+    color: #fff;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.auto-submit-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: color-mix(in srgb, var(--alert-color) 10%, white);
+  border: 1px solid color-mix(in srgb, var(--alert-color) 45%, white);
+  border-radius: 8px;
+  color: color-mix(in srgb, var(--alert-color) 75%, black);
+  font-size: 14px;
+  animation: slideIn 0.4s ease;
+
+  mat-icon {
+    color: var(--alert-color);
+    flex-shrink: 0;
+  }
+}
+
 @keyframes slideIn {
   from { opacity: 0; transform: translateY(-8px); }
   to   { opacity: 1; transform: translateY(0); }

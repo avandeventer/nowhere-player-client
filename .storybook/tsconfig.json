@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    // rxfire 6.3's typings target Firebase 10; the app is on Firebase 9, so skip checking library .d.ts files
+    "skipLibCheck": true
+  },
+  "exclude": ["../src/**/*.spec.ts"],
+  "include": ["../src/**/*.stories.ts", "../src/**/*.d.ts", "./preview.ts"]
+}

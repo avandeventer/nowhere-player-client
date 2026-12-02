@@ -5,6 +5,15 @@
 
 :root {
   --action-color: #4caf50;
+  // Accent (pink) from the indigo-pink prebuilt theme
+  --alert-color: #ff4081;
+}
+
+// Registered so it can be transitioned (used by the auto-submit countdown fill on submit buttons)
+@property --countdown-progress {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
 }
 
 body {

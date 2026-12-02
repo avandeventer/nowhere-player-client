@@ -104,6 +104,28 @@
         },
         "extract-i18n": {
           "builder": "@angular/build:extract-i18n"
+        },
+        "storybook": {
+          "builder": "@storybook/angular:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "first-app:build:development",
+            "tsConfig": ".storybook/tsconfig.json",
+            "styles": ["src/styles.scss", "src/nowhere-theme.scss"],
+            "compodoc": false,
+            "port": 6006
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "first-app:build:development",
+            "tsConfig": ".storybook/tsconfig.json",
+            "styles": ["src/styles.scss", "src/nowhere-theme.scss"],
+            "compodoc": false,
+            "outputDir": "storybook-static"
+          }
         }
       }
     }

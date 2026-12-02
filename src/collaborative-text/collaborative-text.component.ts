@@ -1,4 +1,4 @@
-﻿import { Component, EventEmitter, Input, OnInit, OnChanges, Output, SimpleChanges } from '@angular/core';
+﻿import { Component, EventEmitter, Input, OnInit, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { ActiveGameStateSession, hasSubmittedInPhase } from '../assets/active-game-state-session';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
@@ -46,7 +46,7 @@ import { Trait } from 'src/assets/trait';
   ],
   standalone: true
 })
-export class CollaborativeTextComponent implements OnInit, OnChanges {
+export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy {
   @Input() gameCode: string = '';
   @Input() gameState: GameState = GameState.INIT;
   @Input() player: Player = new Player();
@@ -68,6 +68,16 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
   selectedSubmission: TextSubmission | null = null;
   isLoading = false;
   isAutoSubmitting = false;
+  // Seconds left before auto-submit after writeTimerDone; null when no countdown is running
+  autoSubmitCountdown: number | null = null;
+  private autoSubmitIntervalId: ReturnType<typeof setInterval> | null = null;
+  private static readonly AUTO_SUBMIT_COUNTDOWN_SECONDS = 20;
+  // Snapshotted when the countdown starts: true if that field already had text in it
+  private countdownAllowsNewText = false;
+  private countdownAllowsAddition = false;
+  // Set once the player has been reported done during the countdown (nothing in progress, or they
+  // submitted what they were finishing). Cleared when writeTimerDone resets or the phase changes.
+  doneForCountdown = false;
   hasSubmitted = false;
   showNewSubmission = true;
   
@@ -125,7 +135,9 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
     if (this.activePlayerSession?.contributionPhaseActive) {
       this.contributionPhaseActive = true;
     }
-    if (!this.activePlayerSession?.startTimer && !this.activePlayerSession?.contributionPhaseActive) {
+    if (this.isCountdownActive() || this.doneForCountdown) {
+      this.applyInputGating();
+    } else if (!this.activePlayerSession?.startTimer && !this.activePlayerSession?.contributionPhaseActive) {
       this.newTextControl.disable();
     }
   }
@@ -142,6 +154,7 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
       this.selectedDefiningTrait = null;
       this.selectedPriceTrait = null;
       this.focusedTrait = null;
+      this.doneForCountdown = false;
       this.loadOutcomeTypes();
     }
 
@@ -150,24 +163,17 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
       const previousSession = changes['activePlayerSession'].previousValue as ActivePlayerSession;
 
       if (currentSession?.writeTimerDone && (!previousSession || !previousSession.writeTimerDone)) {
-        console.log('Auto-submitting due to writeTimerDone');
-        this.isAutoSubmitting = true;
-        this.isLoading = true;
-        let completedCount = 0;
-        const checkDone = () => {
-          completedCount++;
-          if (completedCount === 2) {
-            this.isLoading = false;
-            this.playerDone.emit(ComponentType.COLLABORATIVE_SUBMIT_PHASE);
-            console.log('Player done submitted after both submission and addition completed');
-          }
-        };
-        this.onSubmitNewText(checkDone);
-        this.onAddToSubmission(checkDone);
+        this.startAutoSubmitCountdown();
       }
 
       if (!currentSession?.writeTimerDone && previousSession?.writeTimerDone) {
+        const wasGated = this.isCountdownActive() || this.doneForCountdown;
+        this.clearAutoSubmitCountdown();
+        this.doneForCountdown = false;
         this.isAutoSubmitting = false;
+        if (wasGated) {
+          this.applyInputGating();
+        }
       }
 
       if (currentSession?.contributionPhaseActive && (!previousSession || !previousSession.contributionPhaseActive)) {
@@ -181,11 +187,14 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
         this.contributionPhaseActive = false;
       }
 
-      if ((currentSession?.startTimer && !previousSession?.startTimer) 
-        || (currentSession?.contributionPhaseActive && !previousSession.contributionPhaseActive)) {
+      if (this.isCountdownActive() || this.doneForCountdown) {
+        // The countdown (and being done during it) overrides startTimer/contributionPhaseActive gating
+        this.applyInputGating();
+      } else if ((currentSession?.startTimer && !previousSession?.startTimer)
+        || (currentSession?.contributionPhaseActive && !previousSession?.contributionPhaseActive)) {
         this.newTextControl.enable();
       } else if ((!currentSession?.startTimer && previousSession?.startTimer)
-        || (!currentSession?.contributionPhaseActive && previousSession.contributionPhaseActive)
+        || (!currentSession?.contributionPhaseActive && previousSession?.contributionPhaseActive)
       ) {
         this.newTextControl.disable();
       }
@@ -223,6 +232,149 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
         console.log('No submission changes detected, skipping update');
       }
     }
+  }
+
+  ngOnDestroy() {
+    this.clearAutoSubmitCountdown();
+  }
+
+  /**
+   * writeTimerDone gives the player a short local grace period before their in-progress text is
+   * auto-submitted. The remaining seconds are shown on the submit / add buttons.
+   */
+  private startAutoSubmitCountdown() {
+    if (this.autoSubmitIntervalId !== null) return;
+    console.log(`writeTimerDone received, auto-submitting in ${CollaborativeTextComponent.AUTO_SUBMIT_COUNTDOWN_SECONDS}s`);
+    this.autoSubmitCountdown = CollaborativeTextComponent.AUTO_SUBMIT_COUNTDOWN_SECONDS;
+    // Only players who are mid-thought (text already in the field) may keep typing during the countdown
+    this.countdownAllowsNewText = !!this.newTextControl.value?.trim();
+    this.countdownAllowsAddition = !!this.additionTextControl.value?.trim()
+      || (this.repercussionTextOn && !!this.selectedSubmission);
+    this.applyInputGating();
+    this.autoSubmitIntervalId = setInterval(() => {
+      this.autoSubmitCountdown = (this.autoSubmitCountdown ?? 1) - 1;
+      if (this.autoSubmitCountdown <= 0) {
+        this.clearAutoSubmitCountdown();
+        // Players already marked done have nothing left to send
+        if (!this.doneForCountdown) {
+          this.autoSubmit();
+        }
+      }
+    }, 1000);
+
+    // Players with nothing in progress are done right away; the others are "finishing up"
+    if (!this.hasCountdownWorkPending()) {
+      this.markDoneForCountdown();
+    }
+  }
+
+  /**
+   * True if the player still has something they're allowed to finish during the countdown: text in an
+   * unlocked field, a repercussion in place of addition text, or (choose mode) a complete, unsubmitted
+   * trait selection.
+   */
+  private hasCountdownWorkPending(): boolean {
+    const pendingNewText = this.countdownAllowsNewText && !!this.newTextControl.value?.trim();
+    const pendingAddition = this.countdownAllowsAddition
+      && (!!this.additionTextControl.value?.trim() || (this.repercussionTextOn && !!this.selectedSubmission));
+    const pendingChoice = this.isChooseMode && this.showNewSubmission && !this.hasSubmitted
+      && !!this.selectedDefiningTrait && !!this.selectedPriceTrait;
+    return pendingNewText || pendingAddition || pendingChoice;
+  }
+
+  /** Locks the player's inputs and reports them done to the backend for the rest of the countdown. */
+  private markDoneForCountdown() {
+    if (this.doneForCountdown) return;
+    console.log('Player has nothing left to finish; marking done during auto-submit countdown');
+    this.doneForCountdown = true;
+    this.countdownAllowsNewText = false;
+    this.countdownAllowsAddition = false;
+    this.applyInputGating();
+    this.playerDone.emit(ComponentType.COLLABORATIVE_SUBMIT_PHASE);
+  }
+
+  /** Called after a manual submit succeeds: once a finishing-up player has nothing left, they're done. */
+  private checkDoneAfterCountdownSubmit() {
+    if (this.isCountdownActive() && !this.doneForCountdown && !this.hasCountdownWorkPending()) {
+      this.markDoneForCountdown();
+    }
+  }
+
+  private clearAutoSubmitCountdown() {
+    if (this.autoSubmitIntervalId !== null) {
+      clearInterval(this.autoSubmitIntervalId);
+      this.autoSubmitIntervalId = null;
+    }
+    this.autoSubmitCountdown = null;
+    this.countdownAllowsNewText = false;
+    this.countdownAllowsAddition = false;
+  }
+
+  isCountdownActive(): boolean {
+    return this.autoSubmitCountdown !== null;
+  }
+
+  /**
+   * Enables/disables the text inputs. During the auto-submit countdown, a field stays editable only
+   * if the player already had text in it when the countdown began; otherwise the normal
+   * startTimer/contributionPhaseActive gating applies.
+   */
+  private applyInputGating() {
+    if (this.doneForCountdown) {
+      this.setControlEnabled(this.newTextControl, false);
+      this.setControlEnabled(this.additionTextControl, false);
+      return;
+    }
+    if (this.isCountdownActive()) {
+      this.setControlEnabled(this.newTextControl, this.countdownAllowsNewText);
+      this.setControlEnabled(this.additionTextControl, this.countdownAllowsAddition);
+      return;
+    }
+    this.setControlEnabled(
+      this.newTextControl,
+      !!(this.activePlayerSession?.startTimer || this.activePlayerSession?.contributionPhaseActive)
+    );
+    this.setControlEnabled(this.additionTextControl, true);
+  }
+
+  private setControlEnabled(control: FormControl, enabled: boolean) {
+    if (enabled && control.disabled) {
+      control.enable();
+    } else if (!enabled && control.enabled) {
+      control.disable();
+    }
+  }
+
+  private autoSubmit() {
+    console.log('Auto-submitting due to writeTimerDone countdown expiring');
+    this.isAutoSubmitting = true;
+    this.isLoading = true;
+    let completedCount = 0;
+    const checkDone = () => {
+      completedCount++;
+      if (completedCount === 2) {
+        this.isLoading = false;
+        this.playerDone.emit(ComponentType.COLLABORATIVE_SUBMIT_PHASE);
+        console.log('Player done submitted after both submission and addition completed');
+      }
+    };
+    this.onSubmitNewText(checkDone);
+    this.onAddToSubmission(checkDone);
+  }
+
+  /**
+   * Percent of the submit-button fill. Each tick targets the progress at the *end* of the current
+   * second, and the CSS transition (1s linear) animates toward it, so the fill reaches 100% exactly
+   * as the countdown expires.
+   */
+  getCountdownProgress(): number {
+    if (this.autoSubmitCountdown === null) return 0;
+    const total = CollaborativeTextComponent.AUTO_SUBMIT_COUNTDOWN_SECONDS;
+    return Math.min(100, ((total - this.autoSubmitCountdown + 1) / total) * 100);
+  }
+
+  getCountdownSuffix(): string {
+    return this.autoSubmitCountdown !== null ? ` (${this.autoSubmitCountdown}s)` : '';
   }
 
   howDoesThisResolve(): boolean {
@@ -728,16 +880,21 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
   }
 
   getSubmitButtonText(): string {
-    if (!this.activePlayerSession?.startTimer && !this.activePlayerSession.contributionPhaseActive) {
+    if (this.doneForCountdown) {
+      return 'Others are finishing up!';
+    }
+    if (!this.isCountdownActive()
+      && !this.activePlayerSession?.startTimer && !this.activePlayerSession?.contributionPhaseActive) {
       return 'Start Timer to Begin';
     }
+    const suffix = this.getCountdownSuffix();
     switch (this.gameState) {
       case GameState.WHAT_DO_WE_FEAR:
-        return 'Submit Fear';
+        return 'Submit Fear' + suffix;
       case GameState.WHAT_ARE_WE_CAPABLE_OF:
-        return 'Submit Capability';
+        return 'Submit Capability' + suffix;
       default:
-        return 'Submit';
+        return 'Submit' + suffix;
     }
   }
 
@@ -843,6 +1000,7 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
         // if (this.isSimpleMode) {
         //   this.loadOutcomeTypes();
         // }
+        this.checkDoneAfterCountdownSubmit();
         onComplete?.();
       },
       error: (error) => {
@@ -945,6 +1103,7 @@ export class CollaborativeTextComponent implements OnInit, OnChanges {
 
         this.updateAvailableSubmissions(false, true); // true = show new submissions immediately
         this.isLoading = false;
+        this.checkDoneAfterCountdownSubmit();
         onComplete?.();
       },
       error: (error) => {

@@ -8,6 +8,25 @@
     </mat-card>
   }
 
+  <!-- Auto-submit countdown: shown to every player while the local grace period runs -->
+  @if (isCountdownActive() && !isAutoSubmitting) {
+    <div class="auto-submit-banner">
+      <mat-icon>hourglass_top</mat-icon>
+      <span>
+        @if (doneForCountdown) {
+          Time's up! Others are finishing up — <strong>{{ autoSubmitCountdown }}s</strong>
+        } @else {
+          Time's up! Wrapping up in <strong>{{ autoSubmitCountdown }}s</strong>
+        }
+        @if (!doneForCountdown && newTextControl.enabled && showNewSubmission) {
+          — finish your thought.
+        } @else if (additionTextControl.enabled && selectedSubmission) {
+          — finish your addition.
+        }
+      </span>
+    </div>
+  }
+
   <!-- Outcome Types Selection -->
   @if ((!hasSubmitted || isSimpleMode) && availableOutcomeTypes.length > 0) {
     <mat-card class="outcome-types-card">
@@ -168,7 +187,7 @@
   @if (isLoading || isAutoSubmitting) {
     <div class="loading-container">
       <mat-spinner diameter="40"></mat-spinner>
-      <p>Loading collaborative text...</p>
+      <p>Loading the next part of the story...</p>
     </div>
   } @else {
     <!-- New Submission Section -->
@@ -242,8 +261,10 @@
             mat-flat-button
             color="primary"
             class="action-button"
+            [class.countdown-fill]="isCountdownActive()"
+            [style.--countdown-progress]="getCountdownProgress() + '%'"
             (click)="onSubmitNewText()"
-            [disabled]="(!activePlayerSession?.startTimer && !activePlayerSession?.contributionPhaseActive) || isLoading || isAutoSubmitting || (availableOutcomeTypes.length > 0 && !selectedOutcomeType) || (isChooseMode && (!selectedDefiningTrait || !selectedPriceTrait)) || (!isChooseMode && (newTextControl.invalid || !newTextControl.value))">
+            [disabled]="doneForCountdown || (!isCountdownActive() && !activePlayerSession?.startTimer && !activePlayerSession?.contributionPhaseActive) || isLoading || isAutoSubmitting || (availableOutcomeTypes.length > 0 && !selectedOutcomeType) || (isChooseMode && (!selectedDefiningTrait || !selectedPriceTrait)) || (!isChooseMode && (newTextControl.invalid || !newTextControl.value))">
             {{ getSubmitButtonText() }}
           </button>
         </mat-card-actions>
@@ -340,9 +361,11 @@
                 <button
                   mat-flat-button
                   color="primary"
+                  [class.countdown-fill]="isCountdownActive()"
+                  [style.--countdown-progress]="getCountdownProgress() + '%'"
                   (click)="onAddToSubmission()"
-                  [disabled]="(!repercussionTextOn && additionTextControl.invalid) || isLoading || isAutoSubmitting || !repercussionToggleValid">
-                  Add to Submission
+                  [disabled]="doneForCountdown || (!repercussionTextOn && (additionTextControl.invalid || !additionTextControl.value)) || isLoading || isAutoSubmitting || !repercussionToggleValid">
+                  {{ doneForCountdown ? 'Others are finishing up!' : 'Add to Submission' + getCountdownSuffix() }}
                 </button>
                 <button 
                   mat-button 

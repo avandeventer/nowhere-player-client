@@ -14,11 +14,11 @@
 <div class="repercussion-header">Class Power:</div>
 <mat-button-toggle-group [value]="toggledType ?? ''" class="repercussion-toggle-group">
   <mat-button-toggle [value]="''" (click)="clearToggle()">
-    No Effect
+    Continue the Story
   </mat-button-toggle>
   @for (repType of repercussionTypes; track repType.name) {
     <mat-button-toggle [value]="repType.name" (click)="toggle(repType)">
-      Add {{ repType.name }} Effect
+      Add {{ repType.name }}
     </mat-button-toggle>
   }
 </mat-button-toggle-group>
