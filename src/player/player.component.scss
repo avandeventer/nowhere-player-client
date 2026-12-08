@@ -27,7 +27,7 @@
   align-items: center;
   gap: 10px;
   font-weight: 600;
-  color: #333;
+  color: var(--nw-text);
 
   .step-number {
     display: inline-flex;
@@ -38,20 +38,20 @@
     border-radius: 50%;
     font-size: 0.8em;
     font-weight: bold;
-    background-color: #e0e0e0;
-    color: #666;
+    background-color: var(--nw-border);
+    color: var(--nw-text-muted);
     flex-shrink: 0;
     transition: background-color 0.2s, color 0.2s;
 
     &.complete {
-      background-color: #1976d2;
-      color: white;
+      background-color: var(--nw-accent);
+      color: var(--nw-on-accent);
     }
   }
 }
 
 .done-icon {
-  color: var(--action-color);
+  color: var(--nw-success);
   font-size: 20px;
   width: 20px;
   height: 20px;
@@ -63,14 +63,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--action-color);
+  color: var(--nw-success);
   padding: 8px 12px;
   border-radius: 6px;
   cursor: pointer;
   transition: background-color 0.2s;
 
   &:hover {
-    background-color: #f1f8e9;
+    background-color: var(--nw-success-tint);
 
     .edit-icon {
       opacity: 1;
@@ -78,13 +78,13 @@
   }
 
   mat-icon {
-    color: var(--action-color);
+    color: var(--nw-success);
   }
 
   .edit-icon {
     margin-left: auto;
     opacity: 0;
-    color: #888;
+    color: var(--nw-text-muted);
     font-size: 18px;
     width: 18px;
     height: 18px;
@@ -113,19 +113,19 @@
   p {
     margin: 0;
     font-size: 0.9em;
-    color: #555;
+    color: var(--nw-text-muted);
   }
 
   &:hover {
-    border-color: #90caf9;
+    border-color: var(--nw-accent-soft);
   }
 
   &.selected {
-    border-color: #1976d2;
-    background-color: #e3f2fd;
+    border-color: var(--nw-accent);
+    background-color: var(--nw-accent-tint);
 
-    h3 { color: #1565c0; }
-    p { color: #1976d2; }
+    h3 { color: var(--nw-accent-strong); }
+    p { color: var(--nw-accent); }
   }
 }
 
@@ -138,11 +138,11 @@
 .instructions {
   margin: 0;
   font-size: 0.9em;
-  color: #555;
+  color: var(--nw-text-muted);
 
   .count {
     font-weight: bold;
-    color: #1976d2;
+    color: var(--nw-accent);
   }
 }
 
@@ -157,8 +157,8 @@ mat-chip {
   transition: background-color 0.2s;
 
   &.selected {
-    background-color: #1976d2;
-    color: white;
+    background-color: var(--nw-accent);
+    color: var(--nw-on-accent);
   }
 
   &.disabled {

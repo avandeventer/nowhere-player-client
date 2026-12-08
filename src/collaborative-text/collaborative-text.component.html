@@ -218,8 +218,8 @@
                 matInput
                 [formControl]="newTextControl"
                 [placeholder]="getSimpleModePlaceholder()"
-                [attr.maxlength]="getCharacterLimit()">
-              <mat-hint align="end">{{ newTextControl.value?.length || 0 }}/{{ getCharacterLimit() }}</mat-hint>
+                (input)="enforceWordLimit(newTextControl)">
+              <mat-hint align="end">{{ getWordCount(newTextControl.value) }}/{{ getWordLimit() }} words</mat-hint>
             </mat-form-field>
           } @else if (isChooseMode) {
             <!-- DEFINING_TRAITS_VOTING: show selection summary instead of textarea -->
@@ -241,9 +241,9 @@
                 [formControl]="newTextControl"
                 placeholder="Be creative and descriptive..."
                 rows="4"
-                [attr.maxlength]="getCharacterLimit()">
+                (input)="enforceWordLimit(newTextControl)">
               </textarea>
-              <mat-hint align="end">{{ newTextControl.value?.length || 0 }}/{{ getCharacterLimit() }}</mat-hint>
+              <mat-hint align="end">{{ getWordCount(newTextControl.value) }}/{{ getWordLimit() }} words</mat-hint>
             </mat-form-field>
           }
         </mat-card-content>
@@ -342,9 +342,10 @@
                     matInput
                     [formControl]="additionTextControl"
                     placeholder="Build on this submission..."
-                    rows="3">
+                    rows="3"
+                    (input)="enforceWordLimit(additionTextControl)">
                   </textarea>
-                  <mat-hint align="end">{{ additionTextControl.value?.length || 0 }} characters</mat-hint>
+                  <mat-hint align="end">{{ getWordCount(additionTextControl.value) }}/{{ getWordLimit() }} words</mat-hint>
                 </mat-form-field>
               }
 

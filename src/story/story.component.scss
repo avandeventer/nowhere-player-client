@@ -29,8 +29,8 @@
 }
 
 .encounter-header {
-  background: var(--mat-optgroup-label-text-color) !important;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: var(--nw-panel) !important;
+  border: 2px solid var(--nw-on-panel-border);
   padding: 16px;
   border-radius: 8px;
   
@@ -38,7 +38,7 @@
     margin: 0 0 12px 0;
     font-size: 14px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--nw-on-panel);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     text-align: left;
@@ -58,7 +58,7 @@
     
     h1 {
       display: block;
-      color: rgba(0, 0, 0, 0.87) !important;
+      color: var(--nw-text) !important;
       font-weight: 600;
       width: 100%;
       text-align: left;
@@ -71,14 +71,14 @@
 .story-prompt {
   margin-bottom: 20px;
   padding: 16px;
-  background-color: rgba(0, 0, 0, 0.15);
+  background-color: var(--nw-shadow-sm);
   border-radius: 8px;
-  border-left: 3px solid rgba(255, 255, 255, 0.3);
+  border-left: 3px solid var(--nw-on-panel-border);
   
   p {
     font-size: 16px;
     line-height: 1.6;
-    color: rgba(0, 0, 0, 0.87);
+    color: var(--nw-text);
     margin: 0;
   }
 }
@@ -90,7 +90,7 @@
     font-size: 18px;
     font-weight: 600;
     margin-bottom: 12px;
-    color: rgba(0, 0, 0, 0.87);
+    color: var(--nw-text);
     text-align: left;
   }
 }
@@ -136,32 +136,32 @@
     font-size: 48px;
     width: 48px;
     height: 48px;
-    color: var(--action-color);
+    color: var(--nw-success);
     margin-bottom: 16px;
   }
   
   h2 {
     margin: 0 0 8px 0;
-    color: rgba(0, 0, 0, 0.87);
+    color: var(--nw-text);
   }
   
   p {
     margin: 0;
-    color: rgba(0, 0, 0, 0.6);
+    color: var(--nw-text-muted);
   }
 }
 
 .success-text {
   margin-top: 20px;
   padding: 16px;
-  background-color: rgba(76, 175, 80, 0.1);
+  background-color: var(--nw-success-tint);
   border-radius: 8px;
-  border-left: 3px solid var(--action-color);
+  border-left: 3px solid var(--nw-success);
   
   p {
     font-size: 16px;
     line-height: 1.6;
-    color: rgba(0, 0, 0, 0.87);
+    color: var(--nw-text);
     margin: 0;
   }
 }

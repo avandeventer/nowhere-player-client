@@ -1,0 +1,86 @@
+// Nowhere semantic color tokens.
+//
+// Components should reference --nw-* tokens only. Most are mapped onto the Material 3 system
+// tokens emitted by nowhere-theme.scss (mat.system-level-colors), so changing the theme palettes
+// there recolors the app. The few hard-coded values below are roles M3 has no equivalent for.
+//
+// Keep this file identical in nowhere-player-client and nowhere-game-client.
+:root {
+  // ---- Text & icons -------------------------------------------------------------------------
+  --nw-text: var(--mat-sys-on-surface);
+  --nw-text-muted: var(--mat-sys-on-surface-variant);
+  --nw-icon-muted: var(--mat-sys-outline);
+
+  // ---- Surfaces & borders -------------------------------------------------------------------
+  --nw-background: var(--mat-sys-secondary-container);     // page background
+  --nw-surface: var(--mat-sys-surface-container-lowest);   // cards that should read as "white"
+  --nw-surface-subtle: var(--mat-sys-surface-container-low);
+  --nw-surface-muted: var(--mat-sys-surface-container);
+  --nw-border: var(--mat-sys-outline-variant);
+  --nw-border-strong: var(--mat-sys-outline);
+
+  // Dark "story" panels (encounter headers, story cards, timer label)
+  --nw-panel: var(--mat-sys-on-surface-variant);
+  --nw-on-panel: var(--mat-sys-secondary-container);
+  --nw-on-panel-border: color-mix(in srgb, var(--nw-on-panel) 30%, transparent);
+
+  // ---- Accent: selection, rankings, highlighted headings ------------------------------------
+  --nw-accent: var(--mat-sys-primary);
+  --nw-on-accent: var(--mat-sys-on-primary);
+  --nw-accent-strong: var(--mat-sys-on-primary-container);
+  --nw-accent-soft: color-mix(in srgb, var(--nw-accent) 40%, transparent);
+  --nw-accent-tint: color-mix(in srgb, var(--nw-accent) 12%, var(--mat-sys-surface));
+
+  // ---- Status --------------------------------------------------------------------------------
+  --nw-success: var(--mat-sys-tertiary);
+  --nw-on-success: var(--mat-sys-on-tertiary);
+  --nw-success-strong: var(--mat-sys-on-tertiary-container);
+  --nw-success-soft: color-mix(in srgb, var(--nw-success) 35%, transparent);
+  --nw-success-tint: color-mix(in srgb, var(--nw-success) 10%, var(--mat-sys-surface));
+
+  // M3 has no warning role, so this one is a fixed hue.
+  --nw-warning: #ff9800;
+  --nw-on-warning: #ffffff;
+  --nw-warning-strong: #e65100;
+  --nw-warning-tint: color-mix(in srgb, var(--nw-warning) 10%, var(--mat-sys-surface));
+
+  --nw-error: var(--mat-sys-error);
+  --nw-on-error: var(--mat-sys-on-error);
+  --nw-error-strong: var(--mat-sys-on-error-container);
+  --nw-error-tint: color-mix(in srgb, var(--nw-error) 8%, var(--mat-sys-surface));
+
+  // Countdown / "time's up" urgency
+  --nw-alert: var(--mat-sys-error);
+
+  // Default trait badge color when a trait type has none
+  --nw-trait-default: var(--nw-accent);
+  // Neutral badge (e.g. epilogue traits)
+  --nw-badge-neutral: var(--mat-sys-secondary);
+
+  // ---- Content over dark backgrounds / imagery (mostly the TV screen) -----------------------
+  --nw-on-dark: #ffffff;
+  --nw-on-dark-muted: rgba(255, 255, 255, 0.8);
+  --nw-on-dark-border: rgba(255, 255, 255, 0.25);
+  --nw-on-dark-subtle: rgba(255, 255, 255, 0.1);
+  // Frosted light chips floating over maps/imagery
+  --nw-frosted: color-mix(in srgb, var(--mat-sys-surface-container-lowest) 90%, transparent);
+
+  // ---- Shadows & scrims ----------------------------------------------------------------------
+  --nw-shadow-sm: color-mix(in srgb, var(--mat-sys-shadow) 15%, transparent);
+  --nw-shadow-md: color-mix(in srgb, var(--mat-sys-shadow) 30%, transparent);
+  --nw-scrim: color-mix(in srgb, var(--mat-sys-scrim) 50%, transparent);
+
+  // ---- Player identity palette (categorical; intentionally not themed) ----------------------
+  --nw-player-1: #4caf50;
+  --nw-player-2: #2196f3;
+  --nw-player-3: #ff9800;
+  --nw-player-4: #e91e63;
+  --nw-player-5: #9c27b0;
+  --nw-player-6: #f44336;
+  --nw-player-7: #00bcd4;
+  --nw-player-8: #ffeb3b;
+
+  // ---- Legacy aliases (used by components outside Dungeon Mode) -----------------------------
+  --action-color: var(--nw-success);
+  --alert-color: var(--nw-alert);
+}

@@ -1,6 +1,6 @@
 .collaborative-instruction {
-  background: var(--mat-optgroup-label-text-color) !important;
-  color: var(--mat-option-selected-state-layer-color) !important;
+  background: var(--nw-panel) !important;
+  color: var(--nw-on-panel) !important;
 }
 
 mat-card-title {
@@ -31,7 +31,7 @@ mat-card-subtitle {
 
   p {
     margin-top: 16px;
-    color: #666;
+    color: var(--nw-text-muted);
   }
 }
 
@@ -56,11 +56,11 @@ mat-card-subtitle {
   border: 2px solid transparent;
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,.1);
+    box-shadow: 0 4px 8px var(--nw-shadow-sm);
   }
   &.selected {
-    border-color: #1976d2;
-    background-color: #f5f5f5;
+    border-color: var(--nw-accent);
+    background-color: var(--nw-surface-muted);
   }
 }
 
@@ -68,7 +68,7 @@ mat-card-subtitle {
   .submission-text {
     margin: 0 0 12px;
     line-height: 1.4;
-    color: #333;
+    color: var(--nw-text);
   }
   .submission-meta {
     display: flex;
@@ -80,11 +80,11 @@ mat-card-subtitle {
 .addition-section {
   margin-top: 20px;
   padding: 20px;
-  background-color: #f9f9f9;
+  background-color: var(--nw-surface-subtle);
   border-radius: 8px;
   h4 {
     margin: 0 0 16px;
-    color: #1976d2;
+    color: var(--nw-accent);
     font-size: 16px;
   }
   .addition-actions {
@@ -102,16 +102,16 @@ mat-card-subtitle {
     font-size: 48px;
     width: 48px;
     height: 48px;
-    color: #ccc;
+    color: var(--nw-icon-muted);
     margin-bottom: 16px;
   }
   h3 {
     margin: 0 0 8px;
-    color: #666;
+    color: var(--nw-text-muted);
   }
   p {
     margin: 0 0 20px;
-    color: #999;
+    color: var(--nw-text-muted);
   }
 }
 
@@ -131,11 +131,11 @@ mat-card-subtitle {
   }
 }
 
-.submitted-card { background: linear-gradient(135deg,#e8f5e8 0%,#f0f8f0 100%); border: 2px solid var(--action-color); }
+.submitted-card { background: var(--nw-success-tint); border: 2px solid var(--nw-success); }
 .submitted-content { display: flex; align-items: center; gap: 15px; padding: 10px 0; }
 .check-icon { font-size: 2rem; width: 2rem; height: 2rem; }
-.submitted-text h3 { margin: 0 0 5px; color: #2e7d32; font-size: 1.2rem; }
-.submitted-text p { margin: 0; color: var(--action-color); font-size: 1rem; }
+.submitted-text h3 { margin: 0 0 5px; color: var(--nw-success-strong); font-size: 1.2rem; }
+.submitted-text p { margin: 0; color: var(--nw-success); font-size: 1rem; }
 
 .actions-right {
   justify-content: flex-end;
@@ -145,16 +145,16 @@ mat-card-subtitle {
   border-left: 4px solid;
 }
 .outcome-success {
-  border-left-color: var(--action-color);
-  background-color: #f1f8f4;
+  border-left-color: var(--nw-success);
+  background-color: var(--nw-success-tint);
 }
 .outcome-neutral {
-  border-left-color: #f44336;
-  background-color: #fff8f1;
+  border-left-color: var(--nw-warning);
+  background-color: var(--nw-warning-tint);
 }
 .outcome-failure {
-  border-left-color: #ff9800;
-  background-color: #fef5f5;
+  border-left-color: var(--nw-error);
+  background-color: var(--nw-error-tint);
 }
 
 .outcome-message {
@@ -165,9 +165,9 @@ mat-card-subtitle {
   text-align: center;
 }
 
-.outcome-success .outcome-message { color: #2e7d32; background-color: #e8f5e9; }
-.outcome-neutral .outcome-message { color: #e65100; background-color: #fff3e0; }
-.outcome-failure .outcome-message { color: #c62828; background-color: #ffebee; }
+.outcome-success .outcome-message { color: var(--nw-success-strong); background-color: var(--nw-success-tint); }
+.outcome-neutral .outcome-message { color: var(--nw-warning-strong); background-color: var(--nw-warning-tint); }
+.outcome-failure .outcome-message { color: var(--nw-error-strong); background-color: var(--nw-error-tint); }
 
 .outcome-badge {
   display: inline-block;
@@ -177,16 +177,16 @@ mat-card-subtitle {
   font-weight: 600;
   margin-bottom: 8px;
   &.outcome-success {
-    background-color: var(--action-color);
-    color: #fff;
+    background-color: var(--nw-success);
+    color: var(--nw-on-success);
   }
   &.outcome-neutral {
-    background-color: #ff9800;
-    color: #fff;
+    background-color: var(--nw-warning);
+    color: var(--nw-on-warning);
   }
   &.outcome-failure {
-    background-color: #f44336;
-    color: #fff;
+    background-color: var(--nw-error);
+    color: var(--nw-on-error);
   }
 }
 
@@ -203,7 +203,7 @@ mat-card-subtitle {
   border-radius: 12px;
   font-size: .8rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--nw-on-dark);
 }
 
 .companion-preview {
@@ -212,12 +212,12 @@ mat-card-subtitle {
   margin-top: 8px;
   margin-bottom: 20px;
   margin-left: auto;
-  background-color: #E60000;
+  background-color: var(--nw-error);
 }
 
 .epilogue-trait-badge {
   @extend .repercussion-badge;
-  background-color: #607d8b;
+  background-color: var(--nw-badge-neutral);
 }
 
 .your-submission {
@@ -242,14 +242,14 @@ mat-card-subtitle {
     height: 8px;
   }
   &::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: var(--nw-surface-muted);
     border-radius: 4px;
   }
   &::-webkit-scrollbar-thumb {
-    background: #888;
+    background: var(--nw-border-strong);
     border-radius: 4px;
     &:hover {
-      background: #555;
+      background: var(--nw-text-muted);
     }
   }
 }
@@ -272,11 +272,11 @@ mat-card-subtitle {
   border: 2px solid transparent;
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,.1);
+    box-shadow: 0 4px 8px var(--nw-shadow-sm);
   }
   &.selected {
-    border-color: #1976d2;
-    background-color: #e3f2fd;
+    border-color: var(--nw-accent);
+    background-color: var(--nw-accent-tint);
   }
   mat-card-content {
     padding: 16px !important;
@@ -284,7 +284,7 @@ mat-card-subtitle {
     p {
       margin: 0;
       font-weight: 500;
-      color: #333;
+      color: var(--nw-text);
       text-align: center;
     }
   }
@@ -298,13 +298,13 @@ mat-card-subtitle {
     margin: 0 0 8px;
     font-size: .875rem;
     font-weight: 500;
-    color: #666;
+    color: var(--nw-text-muted);
     font-style: italic;
   }
   .submission-item {
     margin: 0;
-    border: 2px solid #e0e0e0;
-    background-color: #fafafa;
+    border: 2px solid var(--nw-border);
+    background-color: var(--nw-surface-subtle);
     cursor: default;
     &:hover {
       transform: none;
@@ -331,7 +331,7 @@ mat-card-subtitle {
   .parent-label {
     margin: 0 0 40px;
     font-weight: 600;
-    color: #333;
+    color: var(--nw-text);
     text-align: left;
   }
   .subtypes-container {
@@ -350,11 +350,11 @@ mat-card-subtitle {
     border: 2px solid transparent;
     &:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0,0,0,.1);
+      box-shadow: 0 4px 8px var(--nw-shadow-sm);
     }
     &.selected {
-      border-color: var(--action-color);
-      background-color: #e8f5e9;
+      border-color: var(--nw-success);
+      background-color: var(--nw-success-tint);
     }
     mat-card-content {
       padding: 12px !important;
@@ -362,7 +362,7 @@ mat-card-subtitle {
       p {
         margin: 0;
         font-weight: 500;
-        color: #333;
+        color: var(--nw-text);
         text-align: center;
       }
     }
@@ -375,15 +375,15 @@ mat-card-subtitle {
   gap: 10px;
   padding: 12px 16px;
   margin-bottom: 12px;
-  background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
-  border: 1px solid #a5d6a7;
+  background: var(--nw-success-tint);
+  border: 1px solid var(--nw-success-soft);
   border-radius: 8px;
-  color: #2e7d32;
+  color: var(--nw-success-strong);
   font-size: 14px;
   animation: slideIn 0.4s ease;
 
   mat-icon {
-    color: #43a047;
+    color: var(--nw-success);
     flex-shrink: 0;
   }
 }
@@ -393,8 +393,8 @@ mat-card-subtitle {
 .countdown-fill {
   background-image: linear-gradient(
     to right,
-    var(--alert-color) 0,
-    var(--alert-color) var(--countdown-progress),
+    var(--nw-alert) 0,
+    var(--nw-alert) var(--countdown-progress),
     transparent var(--countdown-progress)
   );
   background-repeat: no-repeat;
@@ -402,8 +402,8 @@ mat-card-subtitle {
 
   // Disabled buttons still show the countdown; keep the label legible over the fill
   &[disabled] {
-    color: #fff;
-    text-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
+    color: var(--nw-on-dark);
+    text-shadow: 0 0 2px var(--nw-shadow-md);
   }
 }
 
@@ -413,15 +413,15 @@ mat-card-subtitle {
   gap: 10px;
   padding: 12px 16px;
   margin-bottom: 12px;
-  background: color-mix(in srgb, var(--alert-color) 10%, white);
-  border: 1px solid color-mix(in srgb, var(--alert-color) 45%, white);
+  background: color-mix(in srgb, var(--nw-alert) 10%, var(--mat-sys-surface));
+  border: 1px solid color-mix(in srgb, var(--nw-alert) 45%, var(--mat-sys-surface));
   border-radius: 8px;
-  color: color-mix(in srgb, var(--alert-color) 75%, black);
+  color: color-mix(in srgb, var(--nw-alert) 75%, var(--nw-text));
   font-size: 14px;
   animation: slideIn 0.4s ease;
 
   mat-icon {
-    color: var(--alert-color);
+    color: var(--nw-alert);
     flex-shrink: 0;
   }
 }

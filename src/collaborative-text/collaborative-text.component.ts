@@ -851,9 +851,26 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
     return this.phaseInfo?.phaseType === PhaseType.SUBMISSION;
   }
 
-  getCharacterLimit(): number {
-    return this.phaseInfo?.collaborativePhaseTypeInstructions?.characterLimit
-      ?? (this.isSimpleMode ? 30 : 150);
+  getWordLimit(): number {
+    return this.phaseInfo?.collaborativePhaseTypeInstructions?.wordLimit
+      ?? (this.isSimpleMode ? 6 : 30);
+  }
+
+  getWordCount(text: string | null | undefined): number {
+    const trimmed = text?.trim();
+    return trimmed ? trimmed.split(/\s+/).length : 0;
+  }
+
+  /**
+   * Hard-caps a text input at the phase's word limit (the word-count equivalent of maxlength):
+   * anything past the last allowed word, including pasted text, is dropped as the player types.
+   */
+  enforceWordLimit(control: FormControl<string | null>) {
+    const value = control.value ?? '';
+    const limit = this.getWordLimit();
+    if (limit < 1 || this.getWordCount(value) <= limit) return;
+    const withinLimit = value.match(new RegExp(`^\\s*(?:\\S+\\s+){${limit - 1}}\\S+`));
+    control.setValue(withinLimit ? withinLimit[0] : value);
   }
 
   // Helper methods for simple mode

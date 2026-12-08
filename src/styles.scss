@@ -1,13 +1,7 @@
-@import "@angular/material/prebuilt-themes/indigo-pink.css";
 @import "./nowhere-theme.scss";
+@import "./nowhere-colors.scss";
 // @import "@angular/material/core/theming/prebuilt/typography.css";
 // @import "@angular/material/core/theming/prebuilt/roboto.css";
-
-:root {
-  --action-color: #4caf50;
-  // Accent (pink) from the indigo-pink prebuilt theme
-  --alert-color: #ff4081;
-}
 
 // Registered so it can be transitioned (used by the auto-submit countdown fill on submit buttons)
 @property --countdown-progress {
@@ -18,8 +12,8 @@
 
 body {
   font-family: 'Be Vietnam Pro', sans-serif;
-  background: var(--mat-option-selected-state-layer-color);
-  color: var(--mat-sys-on-surface);
+  background: var(--nw-background);
+  color: var(--nw-text);
 }
 
 .join-game {
@@ -36,15 +30,15 @@ body {
 
 .option-button {
   &.selected {
-    background-color: var(--action-color) !important;
-    color: white;
+    background-color: var(--nw-success) !important;
+    color: var(--nw-on-success);
     font-weight: 600;
   }
 }
 
 .action-button {
-  --mdc-filled-button-container-color: var(--action-color) !important;
-  --mdc-filled-button-label-text-color: white !important;
+  --mdc-filled-button-container-color: var(--nw-success) !important;
+  --mdc-filled-button-label-text-color: var(--nw-on-success) !important;
 }
 
 .full-width {
@@ -69,13 +63,13 @@ body {
 .phase-question {
   font-size: 2rem;
   font-weight: bold;
-  color: #333;
+  color: var(--nw-text);
   margin: 0;
 }
 
 .phase-instructions {
   font-size: 1.1rem;
-  color: #666;
+  color: var(--nw-text-muted);
   margin: 0;
   white-space: pre-line;
 }
@@ -104,14 +98,14 @@ mat-flat-button button {
 }
 
 mat-card.story {
-  background: var(--mat-optgroup-label-text-color);
-  color: var(--mat-option-selected-state-layer-color);
+  background: var(--nw-panel);
+  color: var(--nw-on-panel);
   font-family: "Courier New", monospace;
   padding: 10px;
   max-height: 250px;
   overflow-y: auto;
   border-radius: 5px;
-  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+  box-shadow: 2px 2px 10px var(--nw-shadow-md);
 }
 
 .panel-title-content {
@@ -126,7 +120,7 @@ mat-card.stat-board {
   padding: 10px;
   overflow-y: auto;
   border-radius: 5px;
-  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+  box-shadow: 2px 2px 10px var(--nw-shadow-md);
 }
 
 mat-chip.stat {
@@ -242,7 +236,7 @@ mat-chip.option {
 .instructions {
   font-size: clamp(0.9rem, 2.0vw, 2.0rem) !important;
   padding: 16px !important;
-  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+  box-shadow: 2px 2px 10px var(--nw-shadow-md);
   border-radius: 5px;
   line-height: 1.6;
   background-color: var(--mat-stepper-header-done-state-icon-foreground-color);

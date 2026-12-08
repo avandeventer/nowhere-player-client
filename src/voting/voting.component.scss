@@ -20,8 +20,8 @@ app-story {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background-color: #1976d2;
-  color: white;
+  background-color: var(--nw-accent);
+  color: var(--nw-on-accent);
   padding: 6px 14px;
   border-radius: 16px;
   font-size: 14px;
@@ -47,16 +47,16 @@ app-story {
 }
 
 .loading-icon {
-  color: #2196f3;
+  color: var(--nw-accent);
   animation: spin 2s linear infinite;
 }
 
 .no-submissions-icon {
-  color: #9e9e9e;
+  color: var(--nw-icon-muted);
 }
 
 .voted-icon {
-  color: var(--action-color);
+  color: var(--nw-success);
 }
 
 @keyframes spin {
@@ -65,7 +65,7 @@ app-story {
 }
 
 .selection-summary {
-  background: #f5f5f5;
+  background: var(--nw-surface-muted);
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 30px;
@@ -73,7 +73,7 @@ app-story {
 
 .selection-summary h3 {
   margin: 0 0 15px 0;
-  color: #333;
+  color: var(--nw-text);
 }
 
 .selection-list {
@@ -87,10 +87,10 @@ app-story {
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  background: white;
+  background: var(--nw-surface);
   border-radius: 8px;
-  border: 2px solid #2196f3;
-  box-shadow: 0 2px 4px rgba(33, 150, 243, 0.2);
+  border: 2px solid var(--nw-accent);
+  box-shadow: 0 2px 4px var(--nw-accent-soft);
 }
 
 .ranking-bubble {
@@ -99,8 +99,8 @@ app-story {
   justify-content: center;
   width: 32px;
   height: 32px;
-  background: #2196f3;
-  color: white;
+  background: var(--nw-accent);
+  color: var(--nw-on-accent);
   border-radius: 50%;
   font-weight: bold;
   font-size: 1.1rem;
@@ -110,7 +110,7 @@ app-story {
 .selection-text {
   flex: 1;
   font-size: 0.95rem;
-  color: #333;
+  color: var(--nw-text);
   line-height: 1.4;
 }
 
@@ -122,7 +122,7 @@ app-story {
 }
 
 .submission-card {
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--nw-border);
   transition: all 0.3s ease;
   cursor: pointer;
   position: relative;
@@ -130,21 +130,21 @@ app-story {
 
 .common-root-card {
   cursor: default;
-  border: 2px solid var(--action-color);
-  background-color: #f1f8f4;
+  border: 2px solid var(--nw-success);
+  background-color: var(--nw-success-tint);
   pointer-events: none;
 }
 
 .submission-card:hover {
-  border-color: #2196f3;
+  border-color: var(--nw-accent);
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px var(--nw-shadow-sm);
 }
 
 .submission-card.selected {
-  border-color: #2196f3;
-  background: #f3f8ff;
-  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.2);
+  border-color: var(--nw-accent);
+  background: var(--nw-accent-tint);
+  box-shadow: 0 4px 12px var(--nw-accent-soft);
 }
 
 .submission-content {
@@ -167,12 +167,12 @@ app-story {
   justify-content: center;
   width: 40px;
   height: 40px;
-  background: #2196f3;
-  color: white;
+  background: var(--nw-accent);
+  color: var(--nw-on-accent);
   border-radius: 50%;
   font-weight: bold;
   font-size: 1.2rem;
-  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.4);
+  box-shadow: 0 2px 8px var(--nw-accent-soft);
   animation: bubbleIn 0.3s ease-out;
 }
 
@@ -193,12 +193,12 @@ app-story {
 .submission-text {
   font-size: 1.1rem;
   line-height: 1.5;
-  color: #333;
+  color: var(--nw-text);
   margin: 0;
   padding: 20px;
-  background: #fafafa;
+  background: var(--nw-surface-subtle);
   border-radius: 8px;
-  border-left: 4px solid #2196f3;
+  border-left: 4px solid var(--nw-accent);
 }
 
 .selection-indicator {
@@ -209,14 +209,14 @@ app-story {
 }
 
 .selected-icon {
-  color: var(--action-color);
+  color: var(--nw-success);
   font-size: 2rem;
   width: 2rem;
   height: 2rem;
 }
 
 .unselected-icon {
-  color: #9e9e9e;
+  color: var(--nw-icon-muted);
   font-size: 2rem;
   width: 2rem;
   height: 2rem;
@@ -259,13 +259,13 @@ app-story {
   align-items: center;
   gap: 12px;
   padding: 16px;
-  background: #f5f5f5;
+  background: var(--nw-surface-muted);
   border-radius: 8px;
   margin-bottom: 20px;
-  border-left: 4px solid #2196f3;
+  border-left: 4px solid var(--nw-accent);
 
   mat-icon {
-    color: #2196f3;
+    color: var(--nw-accent);
     font-size: 1.5rem;
     width: 1.5rem;
     height: 1.5rem;
@@ -273,11 +273,11 @@ app-story {
 
   p {
     margin: 0;
-    color: #333;
+    color: var(--nw-text);
     font-size: 1rem;
     
     strong {
-      color: #2196f3;
+      color: var(--nw-accent);
     }
   }
 }
@@ -287,18 +287,18 @@ app-story {
 }
 
 .outcome-success {
-  border-left-color: var(--action-color) !important;
-  background-color: #f1f8f4;
+  border-left-color: var(--nw-success) !important;
+  background-color: var(--nw-success-tint);
 }
 
 .outcome-neutral {
-  border-left-color: #ff9800 !important;
-  background-color: #fff8f1;
+  border-left-color: var(--nw-warning) !important;
+  background-color: var(--nw-warning-tint);
 }
 
 .outcome-failure {
-  border-left-color: #f44336 !important;
-  background-color: #fef5f5;
+  border-left-color: var(--nw-error) !important;
+  background-color: var(--nw-error-tint);
 }
 
 .submission-card.disabled {
@@ -317,18 +317,18 @@ app-story {
 }
 
 .outcome-badge.outcome-success {
-  background-color: var(--action-color);
-  color: white;
+  background-color: var(--nw-success);
+  color: var(--nw-on-success);
 }
 
 .outcome-badge.outcome-neutral {
-  background-color: #ff9800;
-  color: white;
+  background-color: var(--nw-warning);
+  color: var(--nw-on-warning);
 }
 
 .outcome-badge.outcome-failure {
-  background-color: #f44336;
-  color: white;
+  background-color: var(--nw-error);
+  color: var(--nw-on-error);
 }
 
 .repercussion-badges {
@@ -343,7 +343,7 @@ app-story {
   border-radius: 12px;
   font-size: .8rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--nw-on-dark);
 }
 
 .your-submission {
@@ -374,7 +374,7 @@ app-story {
   font-size: 3rem;
   width: 3rem;
   height: 3rem;
-  color: #555;
+  color: var(--nw-text-muted);
 }
 
 .fork-paths {
@@ -392,18 +392,18 @@ app-story {
 .path-connector {
   width: 32px;
   height: 2px;
-  background: #ccc;
+  background: var(--nw-border);
   flex-shrink: 0;
   transition: background 0.2s ease;
 
   &.path-selected {
-    background: var(--action-color);
+    background: var(--nw-success);
   }
 }
 
 .location-vote-card {
   flex: 1;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--nw-border);
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.25s ease;
@@ -418,14 +418,14 @@ app-story {
   }
 
   &:hover {
-    border-color: #2196f3;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    border-color: var(--nw-accent);
+    box-shadow: 0 3px 10px var(--nw-shadow-sm);
   }
 
   &.selected {
-    border-color: var(--action-color);
-    background: #f1f8f4;
-    box-shadow: 0 3px 12px rgba(76, 175, 80, 0.3);
+    border-color: var(--nw-success);
+    background: var(--nw-success-tint);
+    box-shadow: 0 3px 12px var(--nw-success-soft);
   }
 }
 
@@ -440,13 +440,13 @@ app-story {
 .location-vote-label {
   font-size: 1rem;
   font-weight: 600;
-  color: #333;
+  color: var(--nw-text);
   margin: 0;
   flex: 1;
 }
 
 .location-selected-icon {
-  color: var(--action-color);
+  color: var(--nw-success);
   font-size: 1.4rem;
   width: 1.4rem;
   height: 1.4rem;
@@ -469,17 +469,17 @@ app-story {
 
 .location-drawer-header {
   margin: 0 0 16px;
-  color: #1976d2;
+  color: var(--nw-accent);
   font-size: 16px;
 }
 
 .location-description-text {
   margin: 0;
   padding: 16px 20px;
-  background: #f1f8f4;
+  background: var(--nw-success-tint);
   border-radius: 0 8px 8px 0;
   font-size: 1rem;
   line-height: 1.6;
-  color: #333;
+  color: var(--nw-text);
   font-family: "Courier New", monospace;
 }

@@ -20,7 +20,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--nw-scrim);
     z-index: 100;
     animation: fadeIn 0.3s ease;
   }
@@ -37,7 +37,7 @@
     opacity: 0;
     transition: transform 0.3s ease, opacity 0.3s ease;
     padding: 16px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 4px 12px var(--nw-shadow-md);
     background-color: transparent;
 
     &.open {

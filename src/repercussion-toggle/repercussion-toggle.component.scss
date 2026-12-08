@@ -1,7 +1,7 @@
 .repercussion-header {
   font-size: 0.85em;
   font-weight: 600;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--nw-text-muted);
   margin-bottom: 6px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -19,7 +19,7 @@
 .toggle-clarification {
   text-align: right;
   font-size: 0.75em;
-  color: rgba(0, 0, 0, 0.54);
+  color: var(--nw-text-muted);
   font-style: italic;
   margin-top: 4px;
 }
@@ -32,7 +32,7 @@
 
   .repercussion-description {
     font-size: 0.9em;
-    color: #1565c0;
+    color: var(--nw-accent-strong);
   }
 
   .full-width {

@@ -13,7 +13,7 @@ export class TraitBadgesComponent {
   @Input() traits: Trait[] = [];
 
   getBadgeColor(traitType: TraitType | undefined): string {
-    return traitType?.color || '#0288d1';
+    return traitType?.color || 'var(--nw-trait-default)';
   }
 
   getBadgePrefix(traitType: TraitType | undefined): string {

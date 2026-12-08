@@ -53,27 +53,27 @@
   0% {
     opacity: 1;
     transform: scale(1);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 4px var(--nw-shadow-sm);
   }
   25% {
     opacity: 0.7;
     transform: scale(1.08);
-    box-shadow: 0 6px 12px rgba(25, 118, 210, 0.7);
+    box-shadow: 0 6px 12px var(--nw-accent-soft);
   }
   50% {
     opacity: 1;
     transform: scale(1);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 4px var(--nw-shadow-sm);
   }
   75% {
     opacity: 0.7;
     transform: scale(1.08);
-    box-shadow: 0 6px 12px rgba(25, 118, 210, 0.7);
+    box-shadow: 0 6px 12px var(--nw-accent-soft);
   }
   100% {
     opacity: 1;
     transform: scale(1);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 4px var(--nw-shadow-sm);
   }
 }
 
@@ -101,8 +101,8 @@
     circle at center,
     transparent 0,
     transparent 15vmax,
-    rgba(0, 0, 0, 0.6) 42vmax,
-    rgba(0, 0, 0, 0.6) 260vmax
+    var(--nw-text-muted) 42vmax,
+    var(--nw-text-muted) 260vmax
   );
   animation: pyre-flicker 2.2s ease-in-out infinite;
 }

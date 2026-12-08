@@ -96,7 +96,7 @@ function phaseInfo(overrides: Partial<CollaborativeTextPhaseInfo>): Collaborativ
     collaborativePhaseTypeInstructions: {
       phaseModeInstructions: 'Write your idea, then add to others.',
       contributionPhaseInstructions: 'Time to build on your friends\' ideas! Pick one and add a line.',
-      characterLimit: 150,
+      wordLimit: 30,
     },
     ...overrides,
   };
@@ -113,7 +113,7 @@ export const rapidFirePhase = phaseInfo({
   collaborativePhaseTypeInstructions: {
     phaseModeInstructions: 'Rapid fire',
     contributionPhaseInstructions: '',
-    characterLimit: 30,
+    wordLimit: 6,
   },
 });
 
@@ -133,7 +133,7 @@ export const writeEpiloguesPhase = phaseInfo({
   collaborativePhaseTypeInstructions: {
     phaseModeInstructions: 'Epilogues',
     contributionPhaseInstructions: 'Add a line to another player\'s epilogue.',
-    characterLimit: 300,
+    wordLimit: 50,
   },
 });
 

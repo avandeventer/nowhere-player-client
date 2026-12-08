@@ -17,7 +17,7 @@ export enum PhaseType {
 export interface CollaborativePhaseTypeInstructions {
   phaseModeInstructions: string;
   contributionPhaseInstructions: string;
-  characterLimit: number;
+  wordLimit: number;
 }
 
 export interface CollaborativeTextPhaseInfo {
