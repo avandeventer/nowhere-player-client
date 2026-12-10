@@ -16,6 +16,21 @@ body {
   color: var(--nw-text);
 }
 
+// Paper texture on a fixed layer behind the page. iOS Safari ignores background-attachment: fixed
+// (it would stretch the image over the whole scroll height), so a fixed pseudo-element is used
+// instead. The texture isn't seamless, so one copy covers the viewport rather than tiling.
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: url('/assets/images/Paper-Texture-PNG-Image-HD.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
 .join-game {
   min-width: 150px;
   max-width: 500px;
