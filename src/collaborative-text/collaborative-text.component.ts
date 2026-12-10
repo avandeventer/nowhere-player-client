@@ -22,8 +22,6 @@ import { RepercussionTypeOption } from 'src/assets/repercussion-type-option';
 import { Repercussion } from 'src/assets/repercussion';
 import { RepercussionToggleComponent } from 'src/repercussion-toggle/repercussion-toggle.component';
 import { RepercussionBadgesComponent } from 'src/repercussion-badges/repercussion-badges.component';
-import { TraitBadgesComponent } from 'src/trait-badges/trait-badges.component';
-import { Trait } from 'src/assets/trait';
 @Component({
   selector: 'collaborative-text',
   templateUrl: './collaborative-text.component.html',
@@ -42,7 +40,6 @@ import { Trait } from 'src/assets/trait';
     MatProgressSpinnerModule,
     RepercussionToggleComponent,
     RepercussionBadgesComponent,
-    TraitBadgesComponent,
   ],
   standalone: true
 })
@@ -72,6 +69,8 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
   autoSubmitCountdown: number | null = null;
   private autoSubmitIntervalId: ReturnType<typeof setInterval> | null = null;
   private static readonly AUTO_SUBMIT_COUNTDOWN_SECONDS = 20;
+  // TraitType.DESTINY's color on the backend; WRITE_EPILOGUES sends the destiny badge as a header in it
+  private static readonly DESTINY_COLOR = '#FFD700';
   // Snapshotted when the countdown starts: true if that field already had text in it
   private countdownAllowsNewText = false;
   private countdownAllowsAddition = false;
@@ -92,8 +91,7 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
   
   isSimpleMode = false;
   isCollaborativeMode = false;
-  isChooseMode = false;
-  
+
   // WHAT_WILL_BECOME_OF_US phase properties
   playerOutcomeType: OutcomeType | null = null;
 
@@ -115,14 +113,11 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
   companionRepercussionOn = false;
   companionStory: Story | null = null;
 
-  // WRITE_EPILOGUES phase properties
-  epiloguePlayerCache: { [authorId: string]: Player } = {};
-  destinyAchieved = false;
+  // Players loaded for outcomeType.assignedPlayerId, keyed by authorId
+  assignedPlayerCache: { [authorId: string]: Player } = {};
 
-  // DEFINING_TRAITS_VOTING phase properties
-  selectedDefiningTrait: OutcomeType | null = null;
-  selectedPriceTrait: OutcomeType | null = null;
-  focusedTrait: OutcomeType | null = null;
+  // WRITE_EPILOGUES phase properties
+  destinyAchieved = false;
 
   constructor(private gameService: GameService) {}
 
@@ -151,9 +146,6 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
       this.hasSubmitted = false;
       this.showNewSubmission = true;
       this.destinyAchieved = false;
-      this.selectedDefiningTrait = null;
-      this.selectedPriceTrait = null;
-      this.focusedTrait = null;
       this.doneForCountdown = false;
       this.loadOutcomeTypes();
     }
@@ -270,16 +262,13 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
 
   /**
    * True if the player still has something they're allowed to finish during the countdown: text in an
-   * unlocked field, a repercussion in place of addition text, or (choose mode) a complete, unsubmitted
-   * trait selection.
+   * unlocked field, or a repercussion in place of addition text.
    */
   private hasCountdownWorkPending(): boolean {
     const pendingNewText = this.countdownAllowsNewText && !!this.newTextControl.value?.trim();
     const pendingAddition = this.countdownAllowsAddition
       && (!!this.additionTextControl.value?.trim() || (this.repercussionTextOn && !!this.selectedSubmission));
-    const pendingChoice = this.isChooseMode && this.showNewSubmission && !this.hasSubmitted
-      && !!this.selectedDefiningTrait && !!this.selectedPriceTrait;
-    return pendingNewText || pendingAddition || pendingChoice;
+    return pendingNewText || pendingAddition;
   }
 
   /** Locks the player's inputs and reports them done to the backend for the rest of the countdown. */
@@ -390,13 +379,10 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
         // Load stories for all outcomeTypes that have clarifiers
         this.loadStoriesForOutcomeTypes(outcomeTypes);
 
-        // For WRITE_EPILOGUES, load the player for each deep-nested outcomeType
-        if (this.isWriteEpiloguesPhase()) {
-          this.loadEpiloguePlayers(outcomeTypes);
-        }
-        
-        // Auto-select first outcomeType or first subType if available (only if no selection exists)
-        if (this.selectedOutcomeType === null && this.availableOutcomeTypes.length > 0) {
+        // Auto-select first outcomeType or first subType if available (only if no selection exists).
+        // WRITE_EPILOGUES is skipped: the author deliberately picks the trait that completes the
+        // other player's arc.
+        if (this.selectedOutcomeType === null && this.availableOutcomeTypes.length > 0 && !this.isWriteEpiloguesPhase()) {
           const firstOutcomeType = this.availableOutcomeTypes[0];
           if (firstOutcomeType.subTypes && firstOutcomeType.subTypes.length > 0) {
             // If first outcomeType has subTypes, set selectedOutcomeType to parent with first subType
@@ -487,9 +473,8 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
           const story = response.responseBody[0];
           this.storyCache.set(storyId, story);
           
-          // Update selectedStory if this matches what is currently focused
-          const activeClarifier = this.focusedTrait?.clarifier || this.selectedOutcomeType?.clarifier;
-          if (activeClarifier === storyId) {
+          // Update selectedStory if this matches what is currently selected
+          if (this.selectedOutcomeType?.clarifier === storyId) {
             this.selectedStory = story;
           }
         }
@@ -518,27 +503,8 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
     }
   }
 
-  onSelectEpilogueOutcomeType(outcomeType: OutcomeType, subType: OutcomeType) {
-    this.selectedOutcomeType = {
-      id: outcomeType.id,
-      label: outcomeType.label,
-      clarifier: subType.subTypes?.[0]?.id ?? '',
-      subTypes: [subType]
-    };
-  }
-
   isWriteEpiloguesPhase(): boolean {
     return this.gameState === GameState.WRITE_EPILOGUES;
-  }
-
-  hasDeepSubTypes(outcomeType: OutcomeType): boolean {
-    return !!(outcomeType.subTypes && outcomeType.subTypes.length > 0 &&
-      outcomeType.subTypes[0] &&
-      outcomeType.subTypes[0].subTypes && outcomeType.subTypes[0].subTypes.length > 0);
-  }
-
-  getEpiloguePlayer(outcomeTypeId: string): Player | null {
-    return this.epiloguePlayerCache[outcomeTypeId] ?? null;
   }
 
   private loadAssignedPlayer(assignedPlayerId: string | undefined) {
@@ -546,7 +512,7 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
       this.assignedPlayerLoaded.emit(this.player);
       return;
     }
-    const cached = this.epiloguePlayerCache[assignedPlayerId];
+    const cached = this.assignedPlayerCache[assignedPlayerId];
     if (cached) {
       this.assignedPlayerLoaded.emit(cached);
       return;
@@ -554,7 +520,7 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
     const requestedGameState = this.gameState;
     this.gameService.getPlayerByAuthorId(this.gameCode, assignedPlayerId).subscribe({
       next: (assignedPlayer) => {
-        this.epiloguePlayerCache = { ...this.epiloguePlayerCache, [assignedPlayerId]: assignedPlayer };
+        this.assignedPlayerCache = { ...this.assignedPlayerCache, [assignedPlayerId]: assignedPlayer };
         if (this.gameState === requestedGameState) {
           this.assignedPlayerLoaded.emit(assignedPlayer);
         }
@@ -566,106 +532,37 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
     });
   }
 
-  private loadEpiloguePlayers(outcomeTypes: OutcomeType[]) {
-    outcomeTypes.forEach(outcomeType => {
-      if (!this.epiloguePlayerCache[outcomeType.id]) {
-        this.gameService.getPlayerByAuthorId(this.gameCode, outcomeType.id).subscribe({
-          next: (player) => { this.epiloguePlayerCache = { ...this.epiloguePlayerCache, [outcomeType.id]: player }; },
-          error: (error) => { console.error('Error loading epilogue player:', error); }
-        });
-      }
-    });
-  }
-
-  isDefiningTraitsPhase(): boolean {
-    return this.gameState === GameState.DEFINING_TRAITS_VOTING;
-  }
-
   getSelectedOutcomeLabel(): string {
     if (!this.selectedOutcomeType) return '';
-    if (this.isWriteEpiloguesPhase()) {
-      const parts: string[] = (this.selectedParentOutcomeType?.subTypes ?? [])
-        .map(st => st.label)
-        .filter(Boolean);
-      const destinyTrait = this.getDestinyTraits(
-        this.getEpiloguePlayer(this.availableOutcomeTypes[0]?.id ?? '')
-      ).at(0);
-      const destinyLabel = (this.destinyAchieved ? 'destiny achieved: ' : 'destiny not achieved: ')
-        + (destinyTrait?.traitLabel ?? '');
-      parts.push(destinyLabel);
-      return parts.join(', ');
-    }
-    return this.selectedOutcomeType.subTypes && this.selectedOutcomeType.subTypes.length > 0
+    const label = this.selectedOutcomeType.subTypes && this.selectedOutcomeType.subTypes.length > 0
       ? this.selectedOutcomeType.subTypes[0].label
       : this.selectedOutcomeType.label;
+    if (this.isWriteEpiloguesPhase()) {
+      return `${label}, ${this.destinyAchieved ? 'destiny achieved' : 'destiny not achieved'}`;
+    }
+    return label;
   }
 
   getOutcomeTypesPanelTitle(): string {
     if (this.isWriteEpiloguesPhase()) {
-      return 'Take everything into account';
+      return 'Complete their story';
     }
 
-    if (this.isChooseMode) {
-      return 'Choose from the options below';
-    }
-
-    return (this.availableOutcomeTypes.length === 1 
-      && (!this.availableOutcomeTypes[0].subTypes 
+    return (this.availableOutcomeTypes.length === 1
+      && (!this.availableOutcomeTypes[0].subTypes
       || this.availableOutcomeTypes[0].subTypes.length <= 1)
       ? 'Iterate on this prompt' : 'Select one to write about');
   }
 
   getOutcomeTypesPanelSubtitle(): string {
     if (this.isWriteEpiloguesPhase()) {
-      return 'Select for more information';
-    }
-
-    if (this.isChooseMode) {
-      return 'Make one of each selection';
+      return 'They chose one side of who they became. Choose the other, then write their ending.';
     }
 
     return '';
   }
 
-  getDestinyTraits(player: Player | null): Trait[] {
-    return player?.traits?.filter(t => t.traitType?.name === 'Destiny') ?? [];
-  }
-
-  onSelectDefiningTrait(trait: OutcomeType) {
-    this.focusedTrait = trait;
-    this.selectedDefiningTrait = trait;
-    if (this.selectedPriceTrait?.id === trait.id) {
-      this.selectedPriceTrait = null;
-    }
-    this.updateDefiningTraitSelection();
-  }
-
-  onSelectPriceTrait(trait: OutcomeType) {
-    this.focusedTrait = trait;
-    this.selectedPriceTrait = trait;
-    if (this.selectedDefiningTrait?.id === trait.id) {
-      this.selectedDefiningTrait = null;
-    }
-    this.updateDefiningTraitSelection();
-  }
-
-  private updateDefiningTraitSelection() {
-    if (this.selectedDefiningTrait) {
-      this.selectedOutcomeType = {
-        ...this.selectedDefiningTrait,
-        subTypes: this.selectedPriceTrait ? [this.selectedPriceTrait] : []
-      };
-    }
-
-    if (this.focusedTrait) {
-      this.selectClarifier(this.focusedTrait);
-    }
-  }
-
   isStoryDisplayActive(outcomeType: OutcomeType): boolean {
-    if (this.isDefiningTraitsPhase()) {
-      return this.focusedTrait?.id === outcomeType.id;
-    }
     return this.selectedOutcomeType?.id === outcomeType.id ||
       (!!outcomeType.subTypes && outcomeType.subTypes.length > 0 &&
        this.selectedOutcomeType?.id === outcomeType.subTypes[0]?.id);
@@ -691,7 +588,6 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
     // Set backward compatibility flags
     this.isSimpleMode = this.phaseInfo.collaborativeMode === CollaborativeMode.RAPID_FIRE;
     this.isCollaborativeMode = this.phaseInfo.collaborativeMode === CollaborativeMode.SHARE_TEXT;
-    this.isChooseMode = this.phaseInfo.collaborativeMode === CollaborativeMode.CHOOSE;
   }
 
   getCollaborativeModeLabel(): string {
@@ -699,8 +595,6 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
       return 'Rapid Fire';
     } else if (this.collaborativeMode === CollaborativeMode.SHARE_TEXT) {
       return 'Collaborative Mode';
-    } else if (this.collaborativeMode === CollaborativeMode.CHOOSE) {
-      return 'Choose';
     }
     return '';
   }
@@ -966,15 +860,6 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   onSubmitNewText(onComplete?: () => void) {
-    // DEFINING_TRAITS_VOTING: bypass textarea, require both trait selections
-    if (this.isDefiningTraitsPhase()) {
-      if (!this.selectedDefiningTrait || !this.selectedPriceTrait) {
-        onComplete?.();
-        return;
-      }
-      this.newTextControl.setValue(this.selectedDefiningTrait.label || 'selected');
-    }
-
     if (this.newTextControl.invalid || !this.newTextControl.value) {
       onComplete?.();
       return;
@@ -992,14 +877,13 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
       : null;
 
     // If selectedOutcomeType has subTypes, use the first subType's id as the outcomeType
-    // but keep the full parent structure in outcomeTypeWithLabel
-    const outcomeTypeId = outcomeType?.subTypes && outcomeType.subTypes.length > 0
-      ? outcomeType.subTypes[0].id
-      : outcomeType?.id;
-
-      if (this.isWriteEpiloguesPhase()) {
-        
-      }
+    // but keep the full parent structure in outcomeTypeWithLabel. WRITE_EPILOGUES sends the
+    // destiny toggle as the outcomeType instead (the backend keeps it there for Ending.didWeSucceed).
+    const outcomeTypeId = this.isWriteEpiloguesPhase()
+      ? (this.destinyAchieved ? 'DESTINY_ACHIEVED' : 'DESTINY_NOT_ACHIEVED')
+      : outcomeType?.subTypes && outcomeType.subTypes.length > 0
+        ? outcomeType.subTypes[0].id
+        : outcomeType?.id;
 
     const textAddition: TextAddition = this.buildTextAddition(outcomeTypeId);
 
@@ -1029,12 +913,9 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   private buildTextAddition(outcomeTypeId: string | undefined): TextAddition {
-
-    if (this.isWriteEpiloguesPhase()) {
-      if (this.selectedOutcomeType && this.selectedOutcomeType.subTypes && this.selectedOutcomeType.subTypes.length > 0) {
-        this.selectedOutcomeType = this.buildEpilogueSelectedOutcomeType(this.selectedOutcomeType);
-      }
-    }
+    const outcomeTypeWithLabel = this.selectedOutcomeType && this.isWriteEpiloguesPhase()
+      ? this.buildEpilogueOutcomeTypeWithLabel(this.selectedOutcomeType)
+      : this.selectedOutcomeType;
 
     return {
       additionId: '',
@@ -1042,39 +923,29 @@ export class CollaborativeTextComponent implements OnInit, OnChanges, OnDestroy 
       addedText: this.newTextControl.value?.trim() ?? '',
       submissionId: null, // This indicates a new submission
       outcomeType: outcomeTypeId,
-      outcomeTypeWithLabel: this.selectedOutcomeType ? this.selectedOutcomeType : undefined
+      outcomeTypeWithLabel: outcomeTypeWithLabel ?? undefined
     };
   }
 
-  private buildEpilogueSelectedOutcomeType(selectedOutcomeType: OutcomeType): OutcomeType {
-    if (!selectedOutcomeType.headers) {
-      selectedOutcomeType.headers = [];
+  /**
+   * The epilogue's outcomeTypeWithLabel: the assigned player (id/label), with subTypes = [the
+   * picked trait] (the backend adds it as the player's complementary DefiningTrait) and, for
+   * display on the winner screens, headers = the player's own pick and destiny badge, the picked
+   * trait, and whether the author decided their destiny was achieved.
+   */
+  private buildEpilogueOutcomeTypeWithLabel(selectedOutcomeType: OutcomeType): OutcomeType {
+    const pickedTrait = selectedOutcomeType.subTypes?.[0];
+    const destinyHeader = (selectedOutcomeType.headers ?? []).find(h => h.color === CollaborativeTextComponent.DESTINY_COLOR);
+    const headers: Header[] = [...(selectedOutcomeType.headers ?? [])];
+    if (pickedTrait) {
+      headers.push({ label: pickedTrait.label, color: '#0288d1' });
     }
-
-    // set outcomeTypeWithLabel subTypes to the headers on outcomeTypeWithLabel in a for loop, if subTypes exist
-    if (this.selectedParentOutcomeType?.subTypes) {
-      for (let i = 0; i < this.selectedParentOutcomeType.subTypes.length; i++) {
-        const header: Header = {
-          label: this.selectedParentOutcomeType.subTypes[i].label || '',
-          color: '#0288d1'
-        };
-
-        selectedOutcomeType.headers[i] = header;
-      }
-    }
-
-    const destinyOutcomeLabel = this.destinyAchieved ? 'destiny achieved: ' : 'destiny not achieved: ';
-    const destinyTrait: Trait | undefined = this.getDestinyTraits(this.getEpiloguePlayer(this.availableOutcomeTypes[0].id)).at(0);
-
-    selectedOutcomeType.headers.push(
-      {
-        label: destinyOutcomeLabel + (destinyTrait?.traitLabel || ''),
-        color: destinyTrait?.traitType.color || ''
-      }
-    );
-    selectedOutcomeType.subTypes = [];
-
-    return selectedOutcomeType;
+    headers.push({
+      label: (this.destinyAchieved ? 'destiny achieved' : 'destiny not achieved')
+        + (destinyHeader ? ': ' + destinyHeader.label : ''),
+      color: destinyHeader?.color ?? ''
+    });
+    return { ...selectedOutcomeType, headers, subTypes: pickedTrait ? [pickedTrait] : [] };
   }
 
   onSelectSubmission(submission: TextSubmission) {

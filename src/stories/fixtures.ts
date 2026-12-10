@@ -6,6 +6,7 @@ import { TextSubmission } from 'src/assets/collaborative-text-phase';
 import { CollaborativeMode, CollaborativeTextPhaseInfo, PhaseType } from 'src/assets/collaborative-text-phase-info';
 import { Ending } from 'src/assets/ending';
 import { GameState } from 'src/assets/game-state';
+import { Location } from 'src/assets/location';
 import { Option } from 'src/assets/option';
 import { OutcomeType } from 'src/assets/outcome-type';
 import { Player } from 'src/assets/player';
@@ -117,12 +118,20 @@ export const rapidFirePhase = phaseInfo({
   },
 });
 
+/** The synthetic central story the backend builds for DEFINING_TRAITS_VOTING. */
+export const definingTraitsStory: Story = Object.assign(new Story(), {
+  storyId: GameState.DEFINING_TRAITS_VOTING,
+  prompt: 'The hollow king stirs beneath the marsh. As our journey nears its end, look back on who you have become.',
+  playerIds: ['p1', 'p2'],
+});
+
 export const definingTraitsPhase = phaseInfo({
   phaseId: GameState.DEFINING_TRAITS_VOTING,
-  phaseQuestion: 'Who are you, really?',
-  phaseInstructions: 'Pick the trait that defines you, and the one that cost you.',
-  collaborativeMode: CollaborativeMode.CHOOSE,
-  collaborativeModeInstructions: 'Choose one defining trait and one price.',
+  phaseQuestion: 'What defines you?',
+  phaseInstructions: 'Look to your device. Choose one of your traits and decide whether it defined your journey, or was the price you paid along the way.',
+  collaborativeModeInstructions: '',
+  phaseType: PhaseType.VOTING,
+  storyToIterateOn: definingTraitsStory,
 });
 
 export const writeEpiloguesPhase = phaseInfo({
@@ -142,6 +151,82 @@ export const outcomeVotingPhase = phaseInfo({
   phaseType: PhaseType.VOTING,
 });
 
+// ---------- Encounter choice (MAKE_CHOICE_VOTING) ----------
+
+/** The encounter at the party's coordinates (phaseInfo.storyToIterateOn); Mira is playing it. */
+function ferryEncounter(extra: Partial<Story> = {}): Story {
+  return plain(Object.assign(new Story(), {
+    storyId: 'story-ferry',
+    gameCode: GAME_CODE,
+    playerId: player.authorId,
+    playerIds: [player.authorId],
+    location: Object.assign(new Location(), {
+      id: 'loc-marsh',
+      label: 'The Whispering Marsh',
+      iconDirectory: 'assets/images/Tree.png',
+    }),
+    encounterLabel: { encounterId: 'enc-ferry', encounterLabel: 'The ferryman who takes no coin', textSubmission: null as unknown as TextSubmission },
+    prompt: 'A ferryman waits at the shore, his pole carved from a single bone. He holds out a hand, palm up, and does not look at you.',
+    options: [
+      Object.assign(new Option(), {
+        optionId: 'opt-1',
+        optionText: 'Give him the lantern',
+        successText: 'You hand over the lantern. The water parts, and the far shore is suddenly close.',
+      }),
+      Object.assign(new Option(), {
+        optionId: 'opt-2',
+        optionText: 'Refuse and take the boat',
+        successText: 'You shove off alone. Halfway across, the boat begins to sink.',
+      }),
+    ],
+  }, extra));
+}
+
+// Backend text (CollaborativeTextPhaseInfoHelper): VOTING/WINNING phases send no mode instructions,
+// and the read-aloud line names the first of the encounter's activePlayers.
+const noModeInstructions = {
+  collaborativeModeInstructions: '',
+  collaborativePhaseTypeInstructions: { phaseModeInstructions: '', contributionPhaseInstructions: '', wordLimit: 0 },
+};
+
+/** MAKE_CHOICE_VOTING: the encounter's options, before anything is chosen. */
+export const makeChoicePhase = phaseInfo({
+  phaseId: GameState.MAKE_CHOICE_VOTING,
+  phaseQuestion: 'What do we choose?',
+  phaseInstructions: `Your time has come. ${player.displayName} should read the text below out loud and then choose the action they wish to take from their device.`,
+  phaseType: PhaseType.VOTING,
+  ...noModeInstructions,
+  storyToIterateOn: ferryEncounter(),
+  activePlayers: [player],
+});
+
+/**
+ * What the active player votes on in MAKE_CHOICE_VOTING: one submission per option of the current
+ * encounter (submissionId = optionId; the vote sets Story.selectedOptionId). Players not at the
+ * encounter get an empty list, which StoryComponent shows as "Not Your Turn!".
+ */
+export const makeChoiceSubmissions: TextSubmission[] = makeChoicePhase.storyToIterateOn!.options.map(option =>
+  submission(option.optionId, otherPlayer.authorId, '', option.optionText),
+);
+
+/**
+ * MAKE_OUTCOME_CHOICE_WINNER: the chosen option and its result, with the Continue button. This is
+ * where the "selected option + success text" part of the story card actually shows on phones:
+ * MAKE_CHOICE_WINNER would render the same, but the backend advances past it without saving it.
+ */
+export const makeOutcomeChoiceWinnerPhase = phaseInfo({
+  phaseId: GameState.MAKE_OUTCOME_CHOICE_VOTING,
+  phaseQuestion: 'Our path is set',
+  phaseInstructions: `${player.displayName} should read the description on screen out loud!`,
+  phaseType: PhaseType.WINNING,
+  ...noModeInstructions,
+  storyToIterateOn: ferryEncounter({ selectedOptionId: 'opt-1' }),
+  activePlayers: [player],
+});
+
+/** Lines the backend adds under the success text once the outcome resolves (repercussions etc.). */
+export const encounterOutcomeDisplay: string[] = ['Mira gains the trait Tide-touched.', 'Osric gains the title the Unpaid.'];
+
 // ---------- Outcome types (what the player picks to write about) ----------
 
 /** WHAT_HAPPENS_HERE, locationVoting flag ON: one location wrapper with encounter subTypes. */
@@ -158,24 +243,20 @@ export const whatHappensHereOutcomeTypes: OutcomeType[] = [
   },
 ];
 
-export const definingTraitOutcomeTypes: OutcomeType[] = [
-  { id: 'dt-1', label: 'Keeper of the Lantern', headers: [{ label: 'Trait', color: '#0288d1' }] },
-  { id: 'dt-2', label: 'Tide-touched', headers: [{ label: 'Trait', color: '#0288d1' }], clarifier: prequelStory.storyId },
-  { id: 'dt-3', label: 'Friend of the Ferryman', headers: [{ label: 'Companion', color: '#E60000' }] },
-];
-
-/** WRITE_EPILOGUES: deep-nested subTypes, one parent per assigned player (id = authorId). */
+/** WRITE_EPILOGUES: the assigned player, headed by their own pick and destiny; subTypes are the
+ * traits the author can pick as the complementary type. */
 export const writeEpilogueOutcomeTypes: OutcomeType[] = [
   {
     id: otherPlayer.authorId,
     label: otherPlayer.displayName,
-    headers: [{ label: 'Epilogue', color: '#4527a0' }],
+    assignedPlayerId: otherPlayer.authorId,
+    headers: [
+      { label: 'Price: Lost the crown to the marsh', color: '#0288d1' },
+      { label: 'Return the crown to the hollow king', color: '#FFD700' },
+    ],
     subTypes: [
-      {
-        id: 'ep-defining',
-        label: 'Defining',
-        subTypes: [{ id: 't3', label: 'Fearless', subTypes: [{ id: 'ep-price', label: 'Price', subTypes: [{ id: 'pr-1', label: 'Lost the crown to the marsh' }] }] }],
-      },
+      { id: 't3', label: 'Defining: Fearless', headers: [{ label: 'Trait', color: '#0288d1' }] },
+      { id: 't4', label: 'Defining: Tide-touched', headers: [{ label: 'Trait', color: '#0288d1' }], clarifier: prequelStory.storyId },
     ],
   },
 ];
@@ -284,3 +365,16 @@ export const playerEnding: Ending = Object.assign(new Ending(), {
     'Mira walked out of the marsh at dawn, the lantern dark at last. She never spoke of the chapel again, ' +
     'but on quiet nights the reeds outside her window still hum the song she sang back.',
 });
+
+/** DEFINING_TRAITS_VOTING: a DEFINING and a PRICE submission per own trait, sharing outcomeTypeWithLabel. */
+const definingTraitOutcomes: OutcomeType[] = [
+  { id: 't1', label: 'Keeper of the Lantern', headers: [{ label: 'Trait', color: '#0288d1' }] },
+  { id: 't5', label: 'Tide-touched', headers: [{ label: 'from location: The Whispering Marsh', color: '#8ecd90' }, { label: 'Trait', color: '#0288d1' }] },
+  { id: 't6', label: 'Friend of the Ferryman', headers: [{ label: 'Companion', color: '#E60000' }] },
+  // No type header: the button falls back to the default option colors and the bare label
+  { id: 't7', label: 'Quietly Stubborn', headers: [] },
+];
+export const definingTraitSubmissions: TextSubmission[] = definingTraitOutcomes.flatMap(trait =>
+  ['DEFINING', 'PRICE'].map(type =>
+    submission(`p1_${trait.id}_${type}`, 'p1', '', trait.label, { outcomeType: type, outcomeTypeWithLabel: trait })),
+);

@@ -3,8 +3,14 @@ import { VotingComponent } from 'src/voting/voting.component';
 import { GameState } from 'src/assets/game-state';
 import {
   activePlayerSession,
+  definingTraitsPhase,
+  definingTraitSubmissions,
+  encounterOutcomeDisplay,
   GAME_CODE,
   locationSubmissions,
+  makeChoicePhase,
+  makeChoiceSubmissions,
+  makeOutcomeChoiceWinnerPhase,
   outcomeVotingPhase,
   player,
   votingSubmissions,
@@ -77,4 +83,63 @@ export const NoSubmissions: Story = {
 export const BranchingPath: Story = {
   args: { gameState: GameState.MAKE_OUTCOME_CHOICE_VOTING, phaseInfo: outcomeVotingPhase },
   decorators: withData({ votingSubmissions: [] }),
+};
+
+// ---------- Defining traits (one central story, the player's own traits) ----------
+
+export const DefiningTraits: Story = {
+  args: { gameState: GameState.DEFINING_TRAITS_VOTING, phaseInfo: definingTraitsPhase },
+  decorators: withData({ votingSubmissions: definingTraitSubmissions }),
+};
+
+/** A trait is chosen, so its Defining | Price toggle has slid out. */
+export const DefiningTraitExpanded: Story = {
+  ...DefiningTraits,
+  play: ({ canvasElement }) => clickInOrder(canvasElement, { selector: '.trait-option-button', index: 1 }),
+};
+
+/** The trait is marked as the Price paid, so the vote can be submitted. */
+export const DefiningTraitPriceChosen: Story = {
+  ...DefiningTraits,
+  play: ({ canvasElement }) =>
+    clickInOrder(
+      canvasElement,
+      { selector: '.trait-option-button', index: 1 },
+      { selector: '.trait-option.expanded .trait-type-segment', index: 1 },
+    ),
+};
+
+// ---------- Encounter choice (MAKE_CHOICE_VOTING, rendered by StoryComponent) ----------
+
+/** The active player's turn: the encounter prompt and its options. */
+export const EncounterChoice: Story = {
+  args: { gameState: GameState.MAKE_CHOICE_VOTING, phaseInfo: makeChoicePhase },
+  decorators: withData({ votingSubmissions: makeChoiceSubmissions }),
+};
+
+/** An option is picked, so the Submit button appears. */
+export const EncounterOptionSelected: Story = {
+  ...EncounterChoice,
+  play: ({ canvasElement }) => clickInOrder(canvasElement, { selector: '.option-button', index: 1 }),
+};
+
+export const EncounterChoiceVoted: Story = {
+  ...EncounterChoice,
+  play: ({ canvasElement }) => clickInOrder(canvasElement, '.option-button', '.submit-button'),
+};
+
+/** Everyone else at MAKE_CHOICE_VOTING: the backend sends them nothing to vote on. */
+export const EncounterNotYourTurn: Story = {
+  args: { gameState: GameState.MAKE_CHOICE_VOTING, phaseInfo: makeChoicePhase },
+  decorators: withData({ votingSubmissions: [] }),
+};
+
+/** MAKE_OUTCOME_CHOICE_WINNER: the chosen option, what happened, and the Continue button. */
+export const EncounterOutcome: Story = {
+  args: {
+    gameState: GameState.MAKE_OUTCOME_CHOICE_WINNER,
+    phaseInfo: makeOutcomeChoiceWinnerPhase,
+    activePlayerSession: activePlayerSession({ outcomeDisplay: encounterOutcomeDisplay }),
+  },
+  decorators: withData({}),
 };

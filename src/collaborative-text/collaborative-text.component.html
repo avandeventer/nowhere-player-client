@@ -63,8 +63,10 @@
                   </mat-card>
                 </div>
               }
-              @if (hasDeepSubTypes(outcomeType)) {
-                <!-- Deep-nested epilogue outcomeType (WRITE_EPILOGUES) -->
+              @if (outcomeType.subTypes && outcomeType.subTypes.length > 0) {
+                <!-- Parent with subTypes. In WRITE_EPILOGUES the parent is the player being written
+                     about; its headers are their own defining/price pick and destiny badge, and the
+                     subTypes are the traits the author can pick as the other half of their arc. -->
                 <mat-card class="outcome-type-item parent-with-subtypes">
                   <mat-card-content>
                     @if (outcomeType.headers?.length) {
@@ -72,52 +74,11 @@
                         <div class="outcome-badge outcome-success" [style.background-color]="header.color">{{ header.label }}</div>
                       }
                     }
-                    <p class="parent-label">{{ getEpiloguePlayer(outcomeType.id)?.displayName ?? outcomeType.label }}</p>
-                    @if (getDestinyTraits(getEpiloguePlayer(outcomeType.id)).length) {
-                      <trait-badges [traits]="getDestinyTraits(getEpiloguePlayer(outcomeType.id))"></trait-badges>
-                    }
-                    <div class="subtypes-container">
-                      @for (subType of outcomeType.subTypes; track $index) {
-                        @if (subType) {
-                        <mat-card
-                          class="subtype-item"
-                          [class.selected]="selectedOutcomeType?.subTypes?.[0]?.id === subType.id"
-                          (click)="onSelectEpilogueOutcomeType(outcomeType, subType)">
-                          <mat-card-content>
-                            <div class="outcome-badge outcome-success">{{ subType.label }}</div>
-                            @if (subType.subTypes && subType.subTypes.length > 0) {
-                              <p class="submission-text">{{ subType.subTypes[0].label }}</p>
-                              @if (subType.subTypes[0].subTypes && subType.subTypes[0].subTypes.length > 0) {
-                                <div class="outcome-badge outcome-success">{{ subType.subTypes[0].subTypes[0].label }}</div>
-                                @if (subType.subTypes[0].subTypes[0].subTypes && subType.subTypes[0].subTypes[0].subTypes.length > 0) {
-                                  <p class="submission-text">{{ subType.subTypes[0].subTypes[0].subTypes[0].label }}</p>
-                                }
-                              }
-                            }
-                          </mat-card-content>
-                        </mat-card>
-                        }
-                      }
-                    </div>
-                  </mat-card-content>
-                </mat-card>
-              } @else if (outcomeType.subTypes && outcomeType.subTypes.length > 0) {
-                <!-- Parent with subTypes -->
-                <mat-card class="outcome-type-item parent-with-subtypes">
-                  <mat-card-content>
-                    @if (outcomeType.headers?.length) {
-                      @for (header of outcomeType.headers; track $index) {
-                        <div class="outcome-badge outcome-success" [style.background-color]="header.color">{{ header.label }}</div>
-                      }
-                    }
-                    <p class="parent-label">{{ isWriteEpiloguesPhase() ? (getEpiloguePlayer(outcomeType.id)?.displayName ?? outcomeType.label) : outcomeType.label }}
+                    <p class="parent-label">{{ outcomeType.label }}
                       @if (!isWriteEpiloguesPhase()) {
                         <repercussion-badges [repercussions]="getRepercussionsForOutcomeType(outcomeType)"></repercussion-badges>
                       }
                     </p>
-                    @if (isWriteEpiloguesPhase() && getDestinyTraits(getEpiloguePlayer(outcomeType.id)).length) {
-                      <trait-badges [traits]="getDestinyTraits(getEpiloguePlayer(outcomeType.id))"></trait-badges>
-                    }
                     <div class="subtypes-container">
                       @for (subType of outcomeType.subTypes; track $index) {
                         @if (subType) {
@@ -135,47 +96,21 @@
                   </mat-card-content>
                 </mat-card>
               } @else {
-                @if (isDefiningTraitsPhase()) {
-                  <!-- DEFINING_TRAITS_VOTING: each trait has a Defining and Price button -->
-                  <mat-card class="outcome-type-item"
-                    [class.selected]="selectedDefiningTrait?.id === outcomeType.id || selectedPriceTrait?.id === outcomeType.id">
-                    <mat-card-content>
-                      @if (outcomeType.headers?.length) {
-                        @for (header of outcomeType.headers; track $index) {
-                          <div class="outcome-badge outcome-success" [style.background-color]="header.color">{{ header.label }}</div>
-                        }
+                <!-- Regular outcomeType without subTypes -->
+                <mat-card
+                  class="outcome-type-item"
+                  [class.selected]="selectedOutcomeType?.id === outcomeType.id"
+                  (click)="onSelectOutcomeType(outcomeType)">
+                  <mat-card-content>
+                    @if (outcomeType.headers?.length) {
+                      @for (header of outcomeType.headers; track $index) {
+                        <div class="outcome-badge outcome-success" [style.background-color]="header.color">{{ header.label }}</div>
                       }
-
-                      <p>{{ outcomeType.label }}</p>
-                      <div style="display:flex;gap:8px;margin-top:4px;">
-                        <button mat-flat-button
-                          class="option-button"
-                          [class.selected]="selectedDefiningTrait?.id === outcomeType.id"
-                          (click)="onSelectDefiningTrait(outcomeType)">Defining</button>
-                        <button mat-flat-button
-                          class="option-button"
-                          [class.selected]="selectedPriceTrait?.id === outcomeType.id"
-                          (click)="onSelectPriceTrait(outcomeType)">Price</button>
-                      </div>
-                    </mat-card-content>
-                  </mat-card>
-                } @else {
-                  <!-- Regular outcomeType without subTypes -->
-                  <mat-card
-                    class="outcome-type-item"
-                    [class.selected]="selectedOutcomeType?.id === outcomeType.id"
-                    (click)="onSelectOutcomeType(outcomeType)">
-                    <mat-card-content>
-                      @if (outcomeType.headers?.length) {
-                        @for (header of outcomeType.headers; track $index) {
-                          <div class="outcome-badge outcome-success" [style.background-color]="header.color">{{ header.label }}</div>
-                        }
-                      }
-                      <p>{{ outcomeType.label }}</p>
-                      <repercussion-badges [repercussions]="getRepercussionsForOutcomeType(outcomeType)"></repercussion-badges>
-                    </mat-card-content>
-                  </mat-card>
-                }
+                    }
+                    <p>{{ outcomeType.label }}</p>
+                    <repercussion-badges [repercussions]="getRepercussionsForOutcomeType(outcomeType)"></repercussion-badges>
+                  </mat-card-content>
+                </mat-card>
               }
             </div>
           }
@@ -195,7 +130,7 @@
       <mat-card class="submission-card" [class.outcome-highlight]="playerOutcomeType || selectedOutcomeType" [ngClass]="(playerOutcomeType || selectedOutcomeType) ? getOutcomeTypeClass((selectedOutcomeType || playerOutcomeType)?.id) : ''">
         <mat-card-header>
           <mat-card-title>{{ phaseQuestion }}</mat-card-title>
-          @if (selectedOutcomeType && !isChooseMode) {
+          @if (selectedOutcomeType) {
             <mat-card-subtitle class="outcome-message">
               {{ getSelectedOutcomeLabel() }}
             </mat-card-subtitle>
@@ -221,18 +156,6 @@
                 (input)="enforceWordLimit(newTextControl)">
               <mat-hint align="end">{{ getWordCount(newTextControl.value) }}/{{ getWordLimit() }} words</mat-hint>
             </mat-form-field>
-          } @else if (isChooseMode) {
-            <!-- DEFINING_TRAITS_VOTING: show selection summary instead of textarea -->
-            @if (selectedDefiningTrait || selectedPriceTrait) {
-              <div style="margin-top:8px;">
-                @if (selectedDefiningTrait) {
-                  <p><strong>Defining:</strong> {{ selectedDefiningTrait.label }}</p>
-                }
-                @if (selectedPriceTrait) {
-                  <p><strong>Price:</strong> {{ selectedPriceTrait.label }}</p>
-                }
-              </div>
-            }
           } @else {
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>{{ phaseQuestion.toLowerCase() }}</mat-label>
@@ -264,7 +187,7 @@
             [class.countdown-fill]="isCountdownActive()"
             [style.--countdown-progress]="getCountdownProgress() + '%'"
             (click)="onSubmitNewText()"
-            [disabled]="doneForCountdown || (!isCountdownActive() && !activePlayerSession?.startTimer && !activePlayerSession?.contributionPhaseActive) || isLoading || isAutoSubmitting || (availableOutcomeTypes.length > 0 && !selectedOutcomeType) || (isChooseMode && (!selectedDefiningTrait || !selectedPriceTrait)) || (!isChooseMode && (newTextControl.invalid || !newTextControl.value))">
+            [disabled]="doneForCountdown || (!isCountdownActive() && !activePlayerSession?.startTimer && !activePlayerSession?.contributionPhaseActive) || isLoading || isAutoSubmitting || (availableOutcomeTypes.length > 0 && !selectedOutcomeType) || newTextControl.invalid || !newTextControl.value">
             {{ getSubmitButtonText() }}
           </button>
         </mat-card-actions>

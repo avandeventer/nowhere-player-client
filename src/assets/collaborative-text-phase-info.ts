@@ -4,8 +4,7 @@ import { Story } from "./story";
 
 export enum CollaborativeMode {
   RAPID_FIRE = 'RAPID_FIRE',
-  SHARE_TEXT = 'SHARE_TEXT',
-  CHOOSE = "CHOOSE"
+  SHARE_TEXT = 'SHARE_TEXT'
 }
 
 export enum PhaseType {

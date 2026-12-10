@@ -4,10 +4,9 @@ import { GameState } from 'src/assets/game-state';
 import {
   activePlayerSession,
   availableSubmissions,
-  definingTraitOutcomeTypes,
-  definingTraitsPhase,
   GAME_CODE,
   player,
+  playersById,
   rapidFirePhase,
   repercussionTypes,
   submittedSession,
@@ -78,15 +77,15 @@ export const RapidFire: Story = {
   decorators: withData({}),
 };
 
-/** CHOOSE mode (DEFINING_TRAITS_VOTING): pick a Defining trait and a Price. */
-export const DefiningTraits: Story = {
-  args: { gameState: GameState.DEFINING_TRAITS_VOTING, phaseInfo: definingTraitsPhase },
-  decorators: withData({ outcomeTypes: definingTraitOutcomeTypes }),
-  play: ({ canvasElement }) => clickInOrder(canvasElement, '.outcome-type-item .option-button'),
-};
-
-/** WRITE_EPILOGUES: deep-nested outcome type for the assigned player, plus the destiny toggle. */
+/** WRITE_EPILOGUES: the assigned player's own pick and destiny as headers; the author picks the
+ * complementary trait (nothing is pre-selected), plus the destiny toggle. */
 export const WriteEpilogues: Story = {
   args: { gameState: GameState.WRITE_EPILOGUES, phaseInfo: writeEpiloguesPhase },
-  decorators: withData({ outcomeTypes: writeEpilogueOutcomeTypes }),
+  decorators: withData({ outcomeTypes: writeEpilogueOutcomeTypes, players: playersById }),
+};
+
+/** WRITE_EPILOGUES with the complementary trait picked. */
+export const WriteEpiloguesTraitPicked: Story = {
+  ...WriteEpilogues,
+  play: ({ canvasElement }) => clickInOrder(canvasElement, '.subtype-item'),
 };

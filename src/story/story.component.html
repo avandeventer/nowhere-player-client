@@ -11,7 +11,13 @@
       <mat-card class="story-card">
 
         <!-- Encounter label -->
-        @if (isLocationOptionChoicePhase()) {
+        @if (isDefiningTraitsVotingPhase()) {
+          @if (phaseInfo?.phaseQuestion) {
+            <mat-card-header>
+              <h1>{{ phaseInfo?.phaseQuestion }}</h1>
+            </mat-card-header>
+          }
+        } @else if (isLocationOptionChoicePhase()) {
           @if (story.location.label) {
             <mat-card-header>
               <h1>{{ story.location.label }}</h1>
@@ -97,7 +103,7 @@
                     @if (isLoading) {
                       <mat-icon class="loading-icon">hourglass_empty</mat-icon>
                     }
-                    {{ isLoading ? 'Submitting...' : 'Submit Vote' }}
+                    {{ isLoading ? 'Submitting...' : 'Submit' }}
                   </button>
                 </div>
               }
@@ -129,6 +135,64 @@
                       <mat-icon class="loading-icon">hourglass_empty</mat-icon>
                     }
                     {{ isLoading ? 'Submitting...' : 'Submit' }}
+                  </button>
+                </div>
+              }
+            </div>
+
+          <!-- DEFINING_TRAITS_VOTING: one option per own trait; choosing it slides out a
+               Defining | Price toggle, and the chosen side is the submission voted for -->
+          } @else if (isDefiningTraitsVotingPhase()) {
+            <div class="options-section">
+              <div class="options-list trait-options-list">
+                @for (trait of traitOptions; track trait.traitId) {
+                  <div class="trait-option" [class.expanded]="expandedTraitId === trait.traitId">
+                    <button mat-flat-button class="option-button trait-option-button"
+                      [class.selected]="expandedTraitId === trait.traitId"
+                      [class.has-trait-color]="!!trait.typeHeader?.color"
+                      [style.--trait-color]="trait.typeHeader?.color || null"
+                      [disabled]="isLoading"
+                      [attr.aria-expanded]="expandedTraitId === trait.traitId"
+                      (click)="selectTrait(trait.traitId)">
+                      @if (trait.typeHeader?.label) {
+                        {{ trait.typeHeader!.label }}: {{ trait.label }}
+                      } @else {
+                        {{ trait.label }}
+                      }
+                    </button>
+                    <div class="trait-type-toggle" role="radiogroup" [attr.aria-label]="'Is ' + trait.label + ' defining or a price?'"
+                      [attr.aria-hidden]="expandedTraitId !== trait.traitId">
+                      @if (trait.definingSubmissionId) {
+                        <button type="button" class="trait-type-segment" role="radio"
+                          [class.selected]="selectedOptionId === trait.definingSubmissionId"
+                          [attr.aria-checked]="selectedOptionId === trait.definingSubmissionId"
+                          [attr.tabindex]="expandedTraitId === trait.traitId ? 0 : -1"
+                          [disabled]="isLoading"
+                          (click)="selectOptionById(trait.definingSubmissionId)">
+                          Defining
+                        </button>
+                      }
+                      @if (trait.priceSubmissionId) {
+                        <button type="button" class="trait-type-segment" role="radio"
+                          [class.selected]="selectedOptionId === trait.priceSubmissionId"
+                          [attr.aria-checked]="selectedOptionId === trait.priceSubmissionId"
+                          [attr.tabindex]="expandedTraitId === trait.traitId ? 0 : -1"
+                          [disabled]="isLoading"
+                          (click)="selectOptionById(trait.priceSubmissionId)">
+                          Price
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+              @if (selectedOptionId) {
+                <div class="submit-container">
+                  <button mat-flat-button class="submit-button" [disabled]="isLoading" (click)="submitVote()">
+                    @if (isLoading) {
+                      <mat-icon class="loading-icon">hourglass_empty</mat-icon>
+                    }
+                    {{ isLoading ? 'Submitting...' : 'This is who I became' }}
                   </button>
                 </div>
               }
@@ -171,7 +235,7 @@
                     @if (isLoading) {
                       <mat-icon class="loading-icon">hourglass_empty</mat-icon>
                     }
-                    {{ isLoading ? 'Submitting...' : 'Submit Vote' }}
+                    {{ isLoading ? 'Submitting...' : 'Submit' }}
                   </button>
                 </div>
               }
