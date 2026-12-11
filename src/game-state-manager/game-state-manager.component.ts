@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { trigger, transition, style, animate } from '@angular/animations';
+import { trigger, transition, style, animate, query, group } from '@angular/animations';
 import { GameService } from '../services/game-session.service';
 import { HttpClient } from '@angular/common/http';
 import { GameState } from 'src/assets/game-state';
@@ -57,10 +57,19 @@ import { PlayerDrawerComponent } from 'src/player-drawer/player-drawer.component
     ],
     standalone: true,
     animations: [
-      trigger('pyreVignette', [
+      trigger('pyreTakeover', [
         transition(':leave', [
-          style({ animation: 'none' }), // freeze the flicker so the disperse starts from a clean scale
-          animate('1000ms ease-in', style({ transform: 'scale(6)', opacity: 0 }))
+          query('.loading-pyre', style({ opacity: 0 })), // pyre vanishes immediately, as before
+          group([
+            query('.pyre-vignette', [
+              style({ animation: 'none' }), // freeze the flicker so the disperse starts from a clean scale
+              animate('1000ms ease-in', style({ transform: 'scale(6)', opacity: 0 }))
+            ]),
+            // Fade the page-colored backdrop so the next screen shows through as the fire disperses
+            query('.pyre-takeover-backdrop', [
+              animate('1000ms ease-in', style({ opacity: 0 }))
+            ])
+          ])
         ])
       ])
     ]

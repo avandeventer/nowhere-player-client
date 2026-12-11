@@ -88,14 +88,39 @@
   }
 }
 
-.pyre-vignette {
+// Full-screen takeover while the next collaborative phase loads. Sits above everything else in the
+// player client (including the player-drawer's z-index: 900) and swallows taps and scrolls.
+.pyre-takeover {
   position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+// Same background as the page (body + body::before paper texture), so the screen looks empty
+// rather than covered. Kept as its own layer so it can fade separately on leave.
+.pyre-takeover-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--nw-background);
+  background-image: url('/assets/images/Paper-Texture-PNG-Image-HD.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.pyre-vignette {
+  position: absolute;
   top: 50%;
   left: 50%;
   translate: -50% -50%;
   width: 250vmax;
   height: 250vmax;
-  z-index: 40; // stays under the player-drawer's z-index: 900
   pointer-events: none;
   background: radial-gradient(
     circle at center,
@@ -118,11 +143,7 @@
 }
 
 .collaborative-phase-loading {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  z-index: 41; // paint above the vignette
+  position: relative; // paint above the vignette
   display: flex;
   align-items: center;
   justify-content: center;

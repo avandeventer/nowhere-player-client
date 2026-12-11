@@ -77,9 +77,12 @@
 }
 
 @if (isLoadingCollaborativePhase()) {
-    <div class="pyre-vignette" [@pyreVignette]></div>
-    <div class="collaborative-phase-loading">
-        <img src="assets/images/pyre.gif" alt="Pyre" class="loading-pyre">
+    <div class="pyre-takeover" [@pyreTakeover]>
+        <div class="pyre-takeover-backdrop"></div>
+        <div class="pyre-vignette"></div>
+        <div class="collaborative-phase-loading">
+            <img src="assets/images/pyre.gif" alt="Pyre" class="loading-pyre">
+        </div>
     </div>
 } @else if (isGameInCollaborativeTextPhase()) {
     <collaborative-text
